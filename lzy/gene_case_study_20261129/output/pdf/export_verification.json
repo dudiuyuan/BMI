@@ -1,0 +1,122 @@
+{
+  "pages": 24,
+  "embedded_images": 13,
+  "embedded_chinese_fonts": true,
+  "source_unchanged": true,
+  "source_sha256": "6fb4fe31ce62a1b97eba3984ef62f548d5aaf69eb531f4de84b8caf866ae6e9d",
+  "pdf_sha256": "ebbaa700b5a13d5aa23c2a2159593e462233d6644f427e37750583b3d4ca87d6",
+  "pdf_bytes": 3786491,
+  "figure_files": [
+    "figures\\Archived_DTW_Nearest_Genes.png",
+    "figures\\Archived_DTW_Nearest_Genes_Centered.png",
+    "figures\\Case_Correlation_Heatmap.png",
+    "figures\\Pair_ELM1_HSL7.png",
+    "figures\\Pair_RPB10_RPA190.png",
+    "figures\\Pair_KIN2_PEX13.png",
+    "figures\\Pair_LSM6_YTA12.png",
+    "figures\\Pair_LSM6_SHM1.png",
+    "figures\\Published_Boundary_By_Cluster.png",
+    "figures\\C1_Single_Timepoint_Sensitivity.png",
+    "figures\\Pair_STM1_RPL27B.png",
+    "figures\\Raw_GenePix_QC.png",
+    "figures\\Reclustering_Overlap_No10.png"
+  ],
+  "page_sizes": [
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      595.2756,
+      841.8898
+    ],
+    [
+      841.8898,
+      595.2756
+    ],
+    [
+      595.2756,
+      841.8898
+    ]
+  ]
+}

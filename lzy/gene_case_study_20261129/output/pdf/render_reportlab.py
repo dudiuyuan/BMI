@@ -1,4 +1,4 @@
-"""Portable PDF with embedded Chinese fonts and embedded report figures."""
+"""Portable PDF with embedded English fonts and embedded report figures."""
 from pathlib import Path
 import hashlib,html,json,re
 from PIL import Image as PILImage
@@ -13,13 +13,13 @@ from pypdf import PdfReader
 
 OUT=Path(__file__).resolve().parent
 ROOT=OUT.parents[1]
-SOURCE=ROOT/'基因案例与极值诊断报告.md'
-PDF=OUT/'基因案例与极值诊断报告_含图版.pdf'
+SOURCE=ROOT/'gene_cases_and_boundary_diagnostics.md'
+PDF=OUT/'gene_cases_and_boundary_diagnostics_with_figures.pdf'
 METHODS=['standard','time','time-dynamics','diagonal-time-dynamics','diagonal-time','euclidean','pearson']
-pdfmetrics.registerFont(TTFont('CJK','C:/Windows/Fonts/msyh.ttc',subfontIndex=0))
-pdfmetrics.registerFont(TTFont('CJKB','C:/Windows/Fonts/msyhbd.ttc',subfontIndex=0))
+pdfmetrics.registerFont(TTFont('CJK','C:/Windows/Fonts/arial.ttf',subfontIndex=0))
+pdfmetrics.registerFont(TTFont('CJKB','C:/Windows/Fonts/arialbd.ttf',subfontIndex=0))
 pdfmetrics.registerFontFamily('CJK',normal='CJK',bold='CJKB',italic='CJK',boldItalic='CJKB')
-NORMAL=ParagraphStyle('body',fontName='CJK',fontSize=9.5,leading=15.5,wordWrap='CJK',spaceAfter=6,textColor=colors.HexColor('#1d2c3e'))
+NORMAL=ParagraphStyle('body',fontName='CJK',fontSize=9.5,leading=15.5,wordWrap=None,spaceAfter=6,textColor=colors.HexColor('#1d2c3e'))
 STYLES={n:ParagraphStyle('h'+str(n),parent=NORMAL,fontName='CJKB',fontSize={1:19,2:13,3:11}[n],
     leading={1:27,2:20,3:17}[n],spaceBefore=12,spaceAfter=9,keepWithNext=True,textColor=colors.HexColor('#174a70')) for n in [1,2,3]}
 CELL=ParagraphStyle('cell',parent=NORMAL,fontSize=8,leading=12,spaceAfter=0)
@@ -39,13 +39,13 @@ def footer(canvas,doc):
     canvas.saveState();canvas.setStrokeColor(colors.HexColor('#d4dee6'));canvas.line(15*mm,12*mm,w-15*mm,12*mm)
     canvas.setFont('CJK',7.5);canvas.setFillColor(colors.HexColor('#64748b'))
     canvas.drawString(15*mm,8*mm,'GSE3635 · Biological validation')
-    canvas.drawRightString(w-15*mm,8*mm,f'第 {doc.page} 页');canvas.restoreState()
+    canvas.drawRightString(w-15*mm,8*mm,f'Page {doc.page}');canvas.restoreState()
 
 
 def run():
     source=SOURCE.read_bytes();lines=source.decode('utf-8-sig').splitlines()
     portrait=A4;wide=landscape(A4)
-    doc=BaseDocTemplate(str(PDF),pagesize=A4,title='标准 DTW：基因案例与极值诊断',author='Project 11',
+    doc=BaseDocTemplate(str(PDF),pagesize=A4,title='Biological validation: methods and results',author='Project 11',
         leftMargin=15*mm,rightMargin=15*mm,topMargin=17*mm,bottomMargin=17*mm)
     doc.addPageTemplates([PageTemplate(id='body',pagesize=portrait,
         frames=[Frame(15*mm,17*mm,portrait[0]-30*mm,portrait[1]-34*mm,leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)],onPage=footer),
@@ -111,7 +111,7 @@ def run():
         if match:
             story.append(Paragraph(inline(match[2]),STYLES[len(match[1])]))
             if len(match[1])==1:
-                story.append(Paragraph('含图转发版：嵌入全部图表与中文字体，可脱离图片目录阅读。',CAPTION))
+                story.append(Paragraph('Portable English edition: all figures and fonts are embedded.',CAPTION))
             i+=1;continue
         paragraph=[line];i+=1
         while i<len(lines) and lines[i].strip() and not lines[i].lstrip().startswith(('#','|','![','```')):
@@ -120,14 +120,14 @@ def run():
     doc.build(story)
     assert SOURCE.read_bytes()==source
     reader=PdfReader(PDF);text='\n'.join(p.extract_text() for p in reader.pages)
-    for phrase in ['数据','ELM1','0.994','0.060','BioGRID']:assert phrase in text,phrase
+    for phrase in ['data','ELM1','0.994','0.060','BioGRID']:assert phrase.lower() in text.lower(),phrase
     embedded_images=sum(len(p.images) for p in reader.pages)
     assert embedded_images==len(figures)==13
-    metadata=dict(pages=len(reader.pages),embedded_images=embedded_images,embedded_chinese_fonts=True,
+    metadata=dict(pages=len(reader.pages),embedded_images=embedded_images,embedded_fonts=True,
         source_unchanged=True,source_sha256=hashlib.sha256(source).hexdigest(),
         pdf_sha256=hashlib.sha256(PDF.read_bytes()).hexdigest(),pdf_bytes=PDF.stat().st_size,
         figure_files=figures,page_sizes=[list(map(float,p.mediabox[2:])) for p in reader.pages])
-    (OUT/'export_verification.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding='utf-8')
+    (OUT/'export_verification.json').write_text(json.dumps(metadata,ensure_ascii=True,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in metadata.items() if k not in ['figure_files','page_sizes']},indent=2))
 
 

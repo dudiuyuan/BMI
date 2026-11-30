@@ -28,7 +28,7 @@ def sha(p):
 
 def dump(p,obj):
     p.parent.mkdir(parents=True,exist_ok=True)
-    p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    p.write_text(json.dumps(obj,ensure_ascii=True,indent=2)+'\n',encoding='utf-8')
 
 
 def write(p,rows,fields=None):
@@ -323,68 +323,69 @@ def figures(tables,similarity_summary):
 
 
 def report(stats,tables,membership,perm,seedsummary):
-    lines=['# Biological validation：表达簇与功能标签','',
-     '日期：2026-11-27。所有新增过程、结果和图位于本目录。用户确认的气球图定义为：表达簇成员指示变量与功能标签指示变量的 φ 相关系数。另提供 GO 富集气泡图。','',
-     '## 1. 数据、映射与研究范围','',
-     '复用 2026-11-24 的 GSE3635 全部 6214 基因 × 13 时间点 centered.csv、七种距离矩阵、K=5、n_init=5、max_iter=100；不重新选择距离参数或 K。主展示用原 seed=42；稳定性增加 seed=42–61 共 20 个种子，每种方法用相同种子集合。',
-     '聚类只使用表达距离；Process、Function、phase、GO 均在聚类后连接。Numba 数组版保持 xqf 的初始 random.Random、求和顺序、并列处理及交替更新逻辑，并对原始源码小样本及七种全 6214 基因 seed42 结果作完全一致核对。','',
-     f"原始 Spellman 表解析得到 800 个唯一 ID；Process 已知 {stats['process_known']}、unknown {stats['process_unknown']}、空白 {stats['process_blank']}。空 ORF 的 YEL077C 依据一致的 YPD/SGD 名称及 orf800 恢复，没有直接删成799。",'',
-     'Process 保留原文和 Function，仅移除明确的 (putative) 并另保留 putative 标记；修正 metbolism/acod；按分号拆分，多标签保留。Function 只作为命中基因的解释文字。',
-     '自定义十四大类采用指引草案及明确关键词，术语到类别映射保存在 input/process_mapping.csv。其他、未分类不当作共同功能，也不用于检验；映射不依据簇的显著性调整。我们此前已看过表达簇/GO结果，因此本分析诚实标为探索性，不宣称独立盲法验证或事前注册。',
-     '“Transcription and RNA processing”包含原文 RNA 加工；分泌类包含 Golgi、内吞及液泡生物发生；允许多类，例如 DNA 损伤 checkpoint 同时可属于 DNA 修复和周期调控。这些是本项目归类，不是标准 GO 标签。','',
-     '| 注释体系 | 实际可分析背景基因数 |','|---|---:|']
+    lines=['# Biological validation: expression clusters and functional labels','',
+     'Date: 2026-11-27. All new methods, results and figures are in this directory. The user-approved balloon plot shows phi correlation between binary expression-cluster membership and functional-label indicators. GO enrichment bubble plots are also provided.','',
+     '## 1. Data, mapping and scope','',
+     'Reuses the 2026-11-24 centered.csv with all 6214 GSE3635 genes x 13 time points and seven distance matrices; K=5, n_init=5, max_iter=100. Distance parameters and K are not reselected. The primary display retains seed=42; stability uses the same 20 seeds 42-61 for every method.',
+     'Clustering uses expression distances only; Process, Function, phase and GO are joined afterward. The Numba array implementation preserves xqf random.Random initialization, summation order, ties and alternating updates, with exact checks on small original-source cases and all seven full 6214-gene seed42 results.','',
+     f"The original Spellman table yields 800 unique IDs: Process known {stats['process_known']}, unknown {stats['process_unknown']}, blank {stats['process_blank']}. The blank ORF for YEL077C is restored from agreeing YPD/SGD names and orf800, rather than reducing the list to 799.",'', 
+     'Original Process and Function text is preserved. Only explicit (putative) is removed, with a separate putative flag; metbolism/acod typos are corrected. Semicolon-separated multiple labels are retained. Function is explanatory text for hit genes only.',
+     'Fourteen custom broad categories follow the guidance draft and explicit keyword rules; term-to-category mapping is saved in input/process_mapping.csv. Unclassified records are not treated as shared functions or tested. Mapping was not adjusted to cluster significance. Because expression/GO results had already been seen, this is exploratory, not independent blinded validation or preregistration.',
+     'Transcription and RNA processing includes the original RNA-processing terms; secretion includes Golgi, endocytosis and vacuole biogenesis. Multiple categories are allowed: a DNA-damage checkpoint can map to both repair and cell-cycle regulation. These are project-defined groups, not standard GO labels.','',
+     '| Annotation system | Annotatable background genes |','|---|---:|']
     for basis,n in stats['universes'].items():lines.append(f'| {basis} | {n} |')
-    lines+=['',f"其中 GO 为此前下载的 UniProt {stats['GO_release']} 直接注释，仅覆盖 Spellman 名单；背景不包含未获得注释的其余表达基因。GO 不扩展祖先，不把 IEA 等计算证据称为实验证据。Process_coarse 排除没有任何可分类标签的记录；Process_fine 只要求原 Process 已知。",'',
-     '## 2. 统计定义与校正','',
-     '每个簇×标签形成 [[a,b],[c,d]]，全部计数在对应可注释背景中：a=簇内有标签，b=簇内无标签，c=簇外有标签，d=簇外无标签。φ=(ad−bc)/sqrt((a+b)(c+d)(a+c)(b+d))，等于两个0/1变量的 Pearson 相关；正值为共同出现，负值为偏少。边际常数导致未定义时留空，不伪造0。',
-     '气球图面积=|φ|，颜色=φ，*表示双侧 Fisher 检验经 BH 校正 q_phi<0.05。它不是表达曲线 Pearson 相关图。相关方向是描述性关联，不解释为调控因果。',
-     '富集使用单侧 Fisher greater（等价超几何右尾），fold=(a/n)/(K/N)。先按背景基因频数≥5且非全背景筛选术语，所有零命中组合都参与BH；显著要求 q_enrichment<0.05、a≥3、fold>1。',
-     '每个注释体系分别将七方法×五簇×全部合格标签作为一个 BH 检验族；q_phi 与 q_enrichment 分开校正。不同体系为不同问题，不把其显著数量直接做优劣排名。',
-     '整体 S 为同簇基因对中至少共享一个标签的比例；它按基因对加权，因此大簇权重更高。背景内打乱簇标签保持簇大小不变，10000 次，p=(1+#(S_perm>=S))/(10001)。置换随机种子固定20261127。所有42个“场景×方法”置换p一起BH；它检验标签与当前簇的关联，不是实验生物学重复。',
-     '随机 S 的精确期望为背景内所有基因对共享标签的比例，与当前簇大小无关（只要有同簇对）。同时保存实际置换均值，并报告 S/该精确期望。20种子均值±样本SD只衡量算法初始化稳定性，不把20次当20份独立实验，不平均p值。',
-     '各簇的S仅作描述，不额外宣称逐簇置换显著。标签丰富度和类别粒度会影响S，因此另外在同一基因交集上比较 Process_coarse 和 GO_BP；即便如此，也不能把S数值当作统一的生物学准确率。','',
-     '## 3. 主气球图','',
-     '![Process φ关联气球图](figures/Process_coarse_phi_balloon.png)','',
-     '![Phase φ关联气球图](figures/Phase_phi_balloon.png)','',
-     '## 4. 富集结果','',
-     '| 注释体系 | 检验数 | 显著簇×标签数 |','|---|---:|---:|']
+    lines+=['',f"GO uses previously downloaded direct UniProt {stats['GO_release']} annotations for the Spellman list only. Unannotated expression genes are outside the background. No GO ancestors are propagated; computational evidence such as IEA is not called experimental. Process_coarse excludes records with no classifiable label; Process_fine requires known original Process only.",'', 
+     '## 2. Statistical definitions and correction','',
+     'Each cluster x label gives [[a,b],[c,d]] within its annotatable background: a=inside/labelled, b=inside/unlabelled, c=outside/labelled, d=outside/unlabelled. phi=(ad-bc)/sqrt((a+b)(c+d)(a+c)(b+d)), equal to Pearson correlation of two binary indicators. Positive values indicate co-occurrence; negative values indicate underrepresentation. Undefined values from constant margins remain blank, not zero.',
+     'Balloon area=abs(phi), color=phi; * denotes two-sided Fisher BH q_phi<0.05. This is not Pearson correlation of expression curves. The sign is descriptive association, not regulatory causality.',
+     'Enrichment uses one-sided Fisher greater, equivalent to the hypergeometric upper tail; fold=(a/n)/(K/N). Eligible terms have background frequency>=5 and are not universal. Zero-hit combinations enter BH. Significance requires q_enrichment<0.05, a>=3 and fold>1.',
+     'Each annotation system defines one BH family over seven methods x five clusters x all eligible labels. q_phi and q_enrichment are corrected separately. Systems address different questions; their significant counts are not a direct performance ranking.',
+     'Overall S is the proportion of within-cluster gene pairs sharing at least one label. It is pair-weighted, so large clusters contribute more. Shuffle cluster labels within the background, preserving cluster sizes, for 10000 permutations; p=(1+count(S_perm>=S))/10001, permutation seed 20261127. All 42 scenario x method p values receive joint BH correction. This tests label-cluster association, not biological replication.',
+     'The exact random expectation of S is the shared-label proportion among all background pairs, independent of cluster sizes provided within-cluster pairs exist. Save the empirical permutation mean as well, and report S/exact expectation. Mean +/- sample SD across 20 seeds measures initialization stability only, not 20 independent experiments; p values are not averaged.',
+     'Per-cluster S is descriptive, without additional per-cluster permutation significance claims. Label richness and granularity affect S, so Process_coarse and GO_BP are additionally compared on an identical gene intersection. Even then, S is not a universal biological accuracy score.','',
+     '## 3. Primary balloon plots','',
+     '![Process phi association balloon plot](figures/Process_coarse_phi_balloon.png)','',
+     '![Phase phi association balloon plot](figures/Phase_phi_balloon.png)','',
+     '## 4. Enrichment results','',
+     '| Annotation system | Tests | Significant cluster-label combinations |','|---|---:|---:|']
     for b,rows in tables.items():lines.append(f"| {b} | {len(rows)} | {sum(r['significant_enrichment'] for r in rows)} |")
-    lines+=['','下表列出每种方法最显著的自定义 Process 大类、以及最显著 GO 术语。所有逐簇表、命中基因和 Function 在 tables/ 中；未显著并不代表没有功能。','',
-     '| 方法 | 最显著 Process 大类（簇、命中、fold、q） | 最显著 GO（簇、命中、fold、q） |','|---|---|---|']
+    lines+=['','The table lists the strongest custom Process category and GO term for each method. Per-cluster tables, hit genes and Function text are in tables/. Nonsignificance does not establish absence of function.','',
+     '| Method | Top Process category: cluster, hits, fold, q | Top GO: cluster, hits, fold, q |','|---|---|---|']
     for method in METHODS:
         cells=[]
         for b in ['Process_coarse','GO_all']:
             rr=sorted([r for r in tables[b] if r['method']==method and r['significant_enrichment']],key=lambda r:r['q_enrichment'])
             if rr:
                 r=rr[0];cells.append(f"C{r['cluster']} {r['term_name']}; {r['a']}/{r['n']}; fold={r['fold']:.2f}; q={r['q_enrichment']:.3g}")
-            else:cells.append('无达到阈值的结果')
+            else:cells.append('No result reached the threshold')
         lines.append('| '+method+' | '+' | '.join(cells)+' |')
-    for method in METHODS:lines+=['',f'### {method} 的 GO 生物过程','',f'![GO {method}](figures/GO_BP_{method}.png)']
-    lines+=['','## 5. 整体功能一致性与稳定性','','![20种子稳定性](figures/seed_stability.png)','',
-     '| 场景 | 方法 | 背景N | seed42 S比值 | 置换q | 20种子比值均值±SD |','|---|---|---:|---:|---:|---:|']
+    for method in METHODS:lines+=['',f'### GO biological processes: {method}','',f'![GO {method}](figures/GO_BP_{method}.png)']
+    lines+=['','## 5. Overall functional consistency and stability','','![Stability across 20 initialization seeds](figures/seed_stability.png)','',
+     '| Scenario | Method | Background N | Seed42 S ratio | Permutation q | 20-seed ratio mean +/- SD |','|---|---|---:|---:|---:|---:|']
     for r in perm:
         s=next(v for v in seedsummary if v['scenario']==r['scenario'] and v['method']==r['method'])
         lines.append(f"| {r['scenario']} | {r['method']} | {r['N']} | {r['ratio']:.3f} | {r['permutation_q']:.4g} | {s['ratio_mean']:.3f} ± {s['ratio_sd']:.3f} |")
-    lines+=['','## 6. GO 是否更好','',
-     'GO 注释覆盖更广、ID与术语标准化、可保留证据来源，适合作为主要功能解释；Process 大类更简洁，适合作为直观可视化和补充核查。但不能因为GO检验更多或显著项更多就认定更好。',
-     '公平比较见 common_Process_coarse 与 common_GO_BP，它们具有完全相同的基因背景；仍需注意自定义大类与 GO 多标签的粒度不同。应该综合覆盖率、标签可靠性、对随机初始化的稳定性及命中基因解释判断，不用任何一项替代模拟ARI/NMI。',
-     '本次相同背景交集为362个基因。以预先保留的seed42标准DTW为例，Process大类 S比值约1.028、置换BH q约0.170，未达阈值；GO_BP S比值约1.255、q约0.000162。此例说明GO能提供这套粗分类未显示的关联支持，不证明GO是真值，也不代表标准DTW在所有种子下都无功能一致性，20种子的分布应一起看。',
-     '基于740个可注释基因的覆盖、可追溯标准术语和同背景对照，建议GO作为主要功能解释，Process大类气球图作为简洁补充；phase及周期名单验证单独保留。不同注释体系给方法的相对排序不完全相同，不能选择最有利的标签体系宣布某方法最优。',
-     '前次2026-11-24 GO结果采用最低背景频数3，本次按指引统一采用5，因此GO显著数量可能变化，不能据差异断言结果冲突。','',
-     '## 7. 对老师 biological validation 要求的补充','',
-     'tables/Spellman_membership.csv 对全部6214输入基因、其中793个Spellman命中做周期基因富集，跨35项BH。Phase气球图和Phase富集使用有阶段注释的匹配基因背景。它们分别回答“是不是周期基因”和“哪一阶段偏多”，功能/GO回答“做什么”。三部分共同提供支持，模拟benchmark仍须独立报告。','',
-     '## 8. 复现','',
-     '在当前目录执行：','',
+    lines+=['','## 6. Does GO provide stronger support?','',
+     'GO offers broader coverage, standardized identifiers/terms and traceable evidence, making it suitable for primary functional interpretation. Broad Process categories offer concise visualization and supplementary checks. More GO tests or significant results alone do not establish superiority.',
+     'common_Process_coarse and common_GO_BP use exactly the same gene background for a fairer comparison. Custom broad groups and multilabel GO still differ in granularity. Assess coverage, label reliability, initialization stability and hit-gene interpretation together; none replaces simulated ARI/NMI.',
+     'The common background contains 362 genes. For the retained seed42 standard DTW, Process_coarse S ratio is approximately 1.028 with permutation BH q approximately 0.170, below the significance criterion; GO_BP ratio is approximately 1.255 with q approximately 0.000162. GO reveals association not detected by this coarse grouping. This neither makes GO ground truth nor establishes absence of consistency across all standard-DTW seeds; inspect the 20-seed distribution.',
+     'Given coverage of 740 annotatable genes, traceable standard terms and the common-background comparison, GO is recommended for primary functional interpretation and Process balloons as a concise supplement. Keep phase and cell-cycle-list validation separate. Relative method rankings differ across annotation systems; do not select the most favorable system to declare a winner.',
+     'The 2026-11-24 GO analysis required minimum background frequency 3; this analysis follows the guidance with 5. Significant GO counts may therefore differ without constituting a contradiction.','',
+     '## 7. Supporting the biological-validation requirement','',
+     'tables/Spellman_membership.csv tests cell-cycle-list enrichment among all 6214 input genes, including 793 Spellman matches, with BH across 35 tests. Phase balloons and enrichment use matched genes with phase annotations. These address whether genes are cell-cycle regulated and which phases are overrepresented; Process/GO address function. All provide supporting evidence; report simulated benchmarks separately.','',
+     '## 8. Reproduction','',
+     'Run in this directory:','',
      '```powershell','python -B run_seeds.py','python -B analyze.py','python -B verify.py','```','',
-     '依赖 NumPy、SciPy、Numba、Matplotlib。所有源输入、距离矩阵和原组员代码只读；源文件与输出校验和、配置、检验核对、文件保护记录见 configuration.json、verification.json。20种子结果在 seed_runs/；10000次置换原始数组在 permutations/。',
-     'Process、GO和phase属于外部支持标签；历史注释不完整、基因间相关、GO层级依赖、固定K、无生物学重复等限制仍然存在。未知不代表阴性，关联不等于因果，初始化SD不代表生物学不确定性。','',
-     '参考：Spellman et al. (1998), https://doi.org/10.1091/mbc.9.12.3273；GO 背景选择 https://geneontology.org/docs/go-enrichment-analysis/；置换p值加一原则 https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html','']
-    (HERE/'分析过程与结果.md').write_text('\n'.join(lines),encoding='utf-8')
+     'Dependencies: NumPy, SciPy, Numba and Matplotlib. Source inputs, distances and original team code are read only. See configuration.json and verification.json for hashes, settings, statistical checks and original file-protection records. seed_runs/ stores 20-seed results; permutations/ stores raw 10000-permutation arrays.',
+     'Process, GO and phase are external supporting labels. Historical annotation incompleteness, gene dependence, GO hierarchy, fixed K and lack of biological replicates remain limitations. Unknown does not mean negative; association is not causality; initialization SD is not biological uncertainty.','',
+     'References: Spellman et al. (1998), https://doi.org/10.1091/mbc.9.12.3273; GO background selection: https://geneontology.org/docs/go-enrichment-analysis/; permutation p-value plus-one principle: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html','']
+    (HERE/'analysis_process_and_results.md').write_text('\n'.join(lines),encoding='utf-8')
 
 
 def main():
-    before_path=HERE/'protected_files_before.json'
-    before=json.loads(before_path.read_text(encoding='utf-8')) if before_path.exists() else protected()
+    # Authorized cleanup and translation must not invalidate a historical baseline.
+    before_path=HERE/'protected_files_before_current.json'
+    before=protected()
     dump(before_path,before)
     seedcheck=json.loads((HERE/'seed_validation.json').read_text())
     ids=[r['gene_id'] for r in load_csv(OLD/'expression_input.csv')]
@@ -409,7 +410,7 @@ def main():
          seed_validation=seedcheck,phi_matches_binary_pearson=True,Fisher_matches_hypergeometric=True,
          GO_counts={b:dict(tests=len(r),significant=sum(v['significant_enrichment'] for v in r)) for b,r in tables.items()},
          files={str(p.relative_to(HERE)):sha(p) for p in HERE.rglob('*') if p.is_file() and p.name!='verification.json' and '.mplconfig' not in str(p)}))
-    print(json.dumps(stats,ensure_ascii=False,indent=2),flush=True)
+    print(json.dumps(stats,ensure_ascii=True,indent=2),flush=True)
     print('Report complete',flush=True)
 
 

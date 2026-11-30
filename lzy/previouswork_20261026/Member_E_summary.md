@@ -1,26 +1,28 @@
-# Project 11 · Member E 工作总结
+# Project 11: Member E delivery summary
 
-交付日期：2026-10-26。分析对象：GSE3635，全部清洗后保留基因。项目目录：`D:\BMI\project11`。
+> Historical archive of the 2026-10-26 delivery. Commands and completion claims below describe that original state; retired scripts are not restored by the English translation. Current analyses are in the dated sibling directories.
 
-## 1. 交付结论
+Delivery date: 2026-10-26. Subject: GSE3635, using all genes retained after cleaning. Original project location: `D:\BMI\project11`.
 
-已完成官方 metadata 与样本时间核查、原始 GPR 留存、GPL1914 映射、统一预处理、三种距离的相同 k-medoids 聚类、medoid/heatmap、Spellman 800 基因及 phase 验证、通用 CLI 和隔离环境运行验证。
+## 1. Delivery outcome
 
-本次主分析保留 **6,136 个基因 × 13 时间点**；无监督搜索选择 **k=3，DTW window=2**（最多匹配相差 20 分钟的采样点），固定 seed=11。800 个参考基因中匹配 **784 个**，输入背景比例 **12.78%**。BH 校正后 q<0.05 的已知周期基因富集簇：**[1]**。
+Completed official metadata/time checks, raw GPR retention, GPL1914 mapping, common preprocessing, three distances with the same k-medoids optimizer, medoid/heatmap plots, Spellman 800 membership/phase validation, a generic CLI and isolated-environment acceptance checks.
 
-这些结果属于**真实数据的生物学支持**，不构成真实数据聚类“准确率”。模拟 ARI/NMI 在独立结果目录报告，真实富集不替代模拟 benchmark。
+The primary analysis retained **6,136 genes x 13 time points**. Unsupervised selection chose **k=3, DTW window=2**, allowing matched sampling points up to 20 minutes apart, with seed=11. **784/800** reference genes matched, representing **12.78%** of the input background. Clusters enriched for known periodic genes at BH q<0.05: **[1]**.
 
-## 2. 来源与数据含义
+These are **supporting biological results for real data**, not real-data clustering accuracy. Simulated ARI/NMI are reported separately; real enrichment does not replace the simulated benchmark.
 
-- [GEO GSE3635](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE3635)：α-factor 同步后每 10 分钟采样，共 0–120 分钟 13 点；GEO 明确说明无重复；芯片平台 [GPL1914](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL1914)。
-- Cy5 为同步时间点样本，Cy3 为非同步培养物参考；这是双通道 DNA/cDNA microarray，不是 RNA-seq。
-- [GSM81064 处理说明](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM81064) 为 Rosetta Resolver normalized log ratio。程序对全样本 VALUE 与 log10(Ratio) 数值核对，最大残差 `2.61e-08`，支持底数为 10 的推断；不把 raw GPR 的 Log Ratio 列混作 GEO VALUE。
-- GEO series matrix 与独立 SOFT sample table 的 VALUE 最大误差 `0.0`。主分析采用已提交的归一化 VALUE，没有声称重现专有 Rosetta Resolver 的原始归一化过程。
-- 用户提供 `GSE3635_RAW.tar` 的原始下载日期未知，已如实记录；本次补充下载日期 2026-10-26，文件大小与 SHA256 见 `data/gse3635/source_manifest.json`。
+## 2. Sources and measurement meaning
 
-原始 GPR 共 91,728 个 spot 记录。原始 spot Flags 与 GEO 已汇总的 Flagged? 处于不同处理层级，分别保存在 `raw_gpr_qc.csv` 和 `geo_quality_flags.csv`；本次以 GEO Flagged? 屏蔽已归一化矩阵，未重复套用未经验证的 GPR 阈值。
+- [GEO GSE3635](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE3635): 13 points every 10 min from 0 to 120 min after alpha-factor synchronization. GEO explicitly states no replicates. Platform: [GPL1914](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL1914).
+- Cy5 labels synchronized time-point samples; Cy3 labels an asynchronous reference culture. These are two-channel DNA/cDNA microarrays, not RNA-seq.
+- [GSM81064 processing description](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM81064): Rosetta Resolver normalized log ratio. Comparing VALUE with log10(Ratio) across samples gives maximum residual `2.61e-08`, supporting the base-10 interpretation. Raw GPR Log Ratio is not substituted for GEO VALUE.
+- Maximum VALUE discrepancy between the GEO series matrix and independent SOFT sample tables is `0.0`. Analysis uses submitted normalized VALUE and does not claim to reproduce proprietary Rosetta Resolver normalization from raw data.
+- The original download date of user-supplied GSE3635_RAW.tar is unknown. Supplementary sources were downloaded on 2026-10-26; sizes and SHA256 are in `data/gse3635/source_manifest.json`.
 
-### 时间点和样本顺序
+Raw GPR contains 91,728 spot records. Raw spot Flags and submitted GEO Flagged? are different processing layers, retained in raw_gpr_qc.csv and geo_quality_flags.csv. This analysis masks normalized values using GEO Flagged?, without reapplying unvalidated raw-GPR thresholds.
+
+### Time points and sample order
 
 | sample_id | time_minutes | source_scan_date |
 | --- | --- | --- |
@@ -38,21 +40,21 @@
 | GSM81075 | 110 | 2001-04-11 |
 | GSM81076 | 120 | 2001-04-11 |
 
-样本标题中的扫描日期在 0–30 分钟与 40–120 分钟之间分成两批，提示潜在技术批次与时间混杂。不能凭这些日期认定发生了批次效应，也不能在没有重复、且与时间混杂的条件下直接回归掉批次。
+Scan dates in sample titles split 0-30 min and 40-120 min into two groups, suggesting possible technical batch/time confounding. Dates alone do not establish a batch effect, and without replicates the confounded batch should not simply be regressed out.
 
-## 3. 清洗与 ID provenance
+## 3. Cleaning and ID provenance
 
-GEO 提交矩阵有 6228 行 probe/汇总 ID，经 GPL1914 的 ID→ORF 对应后排除 14 个控制或非有效 ORF 行，得到 6214 个唯一基因。本数据映射后重复基因数为 0；通用规则仍规定多探针/重复 ID 逐时间点取中位数。平台中的历史 ORF、Gene、SGDID 原样保留，不猜测旧名与新名的对应。
+GEO has 6228 probe/summary-ID rows. GPL1914 ID-to-ORF mapping excludes 14 controls or invalid ORFs, giving 6214 unique genes. No duplicated mapped genes occur here; the generic duplicate/multiprobe rule remains a per-time-point median. Historical ORF, Gene and SGDID fields are retained without speculative old-to-current alias mapping.
 
-共屏蔽 1282 个 GEO Flagged?=TRUE 值。表达表另有 172 个原始缺失（与标记可能重叠，不能简单相加）。单基因缺失比例大于 20% 或有效点少于 2 时剔除，本次剔除 78 个，保留 6136 个；对保留基因的 864 个缺失按实际分钟线性插值，端点采用最近观测。所有去留保存在 `gene_filter_audit.csv`。
+Mask 1282 values with GEO Flagged?=TRUE. The table also has 172 original missing values, potentially overlapping flags, so counts are not simply additive. Remove genes with >20% missing or fewer than 2 valid points: 78 removed, 6136 retained. Interpolate 864 missing retained-gene values on actual minutes, using nearest observations at endpoints. Retention/removal is recorded in gene_filter_audit.csv.
 
-同时提供 `expression_log10ratio.csv` 和 `expression_zscore.csv`。主分析采用 gene-wise z-score，目的是比较轨迹形状；它消除基因均值和幅度，会放大小幅噪声，因此不能用这套结果声称保留绝对表达量或准确恢复幅度。`--scaling none` 可保留幅度对照。模拟与真实输入都调用同一 `preprocessing.py`。
+Both expression_log10ratio.csv and expression_zscore.csv are supplied. Primary analysis uses gene-wise z-score to compare trajectory shape. It removes gene mean/amplitude and can amplify low-amplitude noise, so the result does not support absolute-expression or accurate amplitude-recovery claims. --scaling none provides amplitude-preserving comparison. Simulated and real inputs share preprocessing.py.
 
-## 4. 算法与参数选择
+## 4. Algorithms and parameter selection
 
-DTW 核心 DP 自实现：平方差局部代价，累计代价从 up/left/diagonal 取最小，终点累计后开方，不按路径长度归一化；Numba 只负责编译加速。窗口为索引带 `|i-j|<=w`，w=0 等同 Euclidean。Pearson 使用 1-r；常值与非常值约定距离 1，两个常值距离 0。k-medoids 为 5 个固定种子派生起点的交替分配/簇内更新，最多 100 次迭代；不是全局最优保证。
+Self-written DTW DP uses squared local differences and the minimum accumulated up/left/diagonal cost, square-rooted at the endpoint without path-length normalization. Numba compiles it only. The index band is abs(i-j)<=w; w=0 equals Euclidean. Pearson distance is 1-r, defined as 1 for constant/nonconstant and 0 for two constants. K-medoids alternates assignment and within-cluster updates from 5 fixed-seed-derived starts for up to 100 iterations, without global-optimum guarantees.
 
-在全部 6136 个基因上分别计算 window∈{0,1,2}、k∈{3,4,5,6,7,8} 的 18 组候选；在固定 seed=11 抽取的 800 个基因上计算 silhouette，要求每簇至少为输入 1%（向上取整，且不少于 5），取分数最大者，并列优先较小窗口、较小 k。评分样本 ID 保存在 `selection_score_genes.csv`。**调参过程不读取 Spellman 名单、phase 或富集分数。**
+Evaluate 18 combinations: window in {0,1,2}, k in {3,4,5,6,7,8}, using all 6136 genes. Compute silhouette on 800 genes sampled with seed=11. Require each cluster to contain at least ceil(1% of input), minimum 5; maximize score, breaking ties by smaller window then k. Score-sample IDs are in selection_score_genes.csv. **Tuning does not read Spellman membership, phase or enrichment scores.**
 
 | window | k | silhouette | minimum_cluster_size |
 | --- | --- | --- | --- |
@@ -75,9 +77,9 @@ DTW 核心 DP 自实现：平方差局部代价，累计代价从 up/left/diagon
 | 2 | 7 | 0.08665 | 345 |
 | 2 | 8 | 0.08541 | 349 |
 
-选中 sampled silhouette=0.1314，整体分离度偏弱。不同窗口改变距离几何，跨窗口 silhouette 比较只是描述性启发式，不是生物学最优证明；候选 k 范围有限，k=3 也不是宣称真实存在 3 个细胞周期阶段。window=2 保留了有限时间弹性，不能据此消除同步误差和技术混杂。
+Selected sampled silhouette=0.1314 indicates weak separation. Windows change distance geometry, so cross-window silhouette is a descriptive heuristic, not proof of biological optimality. The limited k range and k=3 do not establish three true phases. Window 2 retains limited time elasticity without removing synchronization error or technical confounding.
 
-三种距离在相同输入、标准化、k、seed 和优化器下运行：
+The three distances use the same input, scaling, k, seed and optimizer:
 
 | method | k | window | enriched_clusters | distance_seconds | total_seconds |
 | --- | --- | --- | --- | --- | --- |
@@ -85,23 +87,23 @@ DTW 核心 DP 自实现：平方差局部代价，累计代价从 up/left/diagon
 | euclidean | 3 | 2 | 2 | 0.5802 | 5.089 |
 | pearson | 3 | 2 | 0 | 0.4234 | 4.531 |
 
-耗时来自本机实际运行，受首次编译、并行进程与系统负载影响，不宜直接当作严谨性能比较；正式效率实验应由 D 在控制环境中完成。每个方法目录都有全部基因 assignments、真实 medoid 表、完整 heatmap 和配置。
+Timings are measured on this machine and affected by compilation, parallel processes and system load; they are not a controlled performance comparison. Member D should conduct formal efficiency experiments. Each method directory contains all assignments, actual medoids, full heatmap and configuration.
 
-![DTW medoids](results/biological_validation/dtw/medoid_curves.png)
+![DTW medoids](../results/biological_validation/dtw/medoid_curves.png)
 
-![DTW heatmap](results/biological_validation/dtw/heatmap.png)
+![DTW heatmap](../results/biological_validation/dtw/heatmap.png)
 
-每簇轨迹图至多展示 100 条均匀抽取的基因曲线，红线为实际 medoid；heatmap 展示全部基因。颜色范围按绝对值 99% 分位数裁剪仅用于显示，未更改聚类数值。
+Each trajectory panel displays at most 100 evenly selected gene curves and the actual medoid in red. Heatmaps show all genes. The 99th percentile of absolute values clips display colors only and does not change clustering values.
 
-## 5. Spellman 参考集合和统计验证
+## 5. Spellman reference and statistical validation
 
-参考来源为 [Bioconductor yeastCC](https://bioconductor.org/packages/3.22/data/experiment/html/yeastCC.html) 官方包 v1.50.0 中 `vignettes/orf800.txt` 与 `CellCycle98.txt`，原始文件已保留。`orf800.Rd` 明确追溯至 Spellman 的 CellCycle98.xls；该名单仅作聚类后参考，不作训练标签。
+The reference comes from vignettes/orf800.txt and CellCycle98.txt in official [Bioconductor yeastCC](https://bioconductor.org/packages/3.22/data/experiment/html/yeastCC.html) v1.50.0. Originals are retained; orf800.Rd traces the list to Spellman's CellCycle98.xls. It is a post-clustering reference, not training labels.
 
-解析确认 800 个唯一 ORF。原始表 YEL077C 的 ORF 单元格为空，但 YPD 与 SGD 两列均为 YEL077C 且存在于 orf800，因此使用这一明确一致的 ID 回填；`spellman800.csv` 的 mapping_rule 保留了此特例。未对无法追溯的历史基因别名作猜测。
+Parsing confirms 800 unique ORFs. YEL077C has a blank original ORF cell, but matching YPD and SGD cells both contain YEL077C and it occurs in orf800, so that consistent ID is restored. spellman800.csv records this mapping_rule. Untraceable historical aliases are not guessed.
 
-输入清洗前可匹配 793/800，清洗后 784/800，覆盖率 98.00%。未匹配名单在 `reference_not_in_input.csv`。背景严格使用**实际进入聚类的全部基因**（N=6136），其中参考命中 K=784，不使用全酵母基因组或仅800基因作为周期基因富集背景。
+Matches are 793/800 before cleaning and 784/800 afterward, coverage 98.00%; unmatched genes are in reference_not_in_input.csv. The enrichment background is **all genes actually clustered**, N=6136 with K=784 reference hits, not the full yeast genome or just the 800 genes.
 
-对大小为 n、命中 a 的簇，2×2 表为 `[[a,n-a],[K-a,N-n-K+a]]`，单侧 Fisher exact 检验 enrichment，再在本次方法的所有 cluster 上作 BH；原始 p、q、fold enrichment、odds ratio 和四格计数都保存。
+For cluster size n and a hits, the 2x2 table is [[a,n-a],[K-a,N-n-K+a]]. Use one-sided Fisher exact for enrichment, followed by BH across all clusters of that method. Save raw p, q, fold enrichment, odds ratio and all contingency counts.
 
 | cluster_id | cluster_size | known_count | known_fraction | fold_enrichment | p_value | q_value_bh |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -109,13 +111,13 @@ DTW 核心 DP 自实现：平方差局部代价，累计代价从 up/left/diagon
 | 1 | 1613 | 305 | 0.1891 | 1.48 | 7.181e-17 | 2.154e-16 |
 | 2 | 2149 | 295 | 0.1373 | 1.074 | 0.05563 | 0.08344 |
 
-q<0.05 表示相对输入背景的参考集合富集，不能换算成聚类准确率；未列入 Spellman 的基因也不等于已证实“非周期”。检验依赖基因集合层面的抽样假设，共表达基因非完全独立，故 p/q 作为探索性支持解释。三种方法分别校正，跨方法比较仍属探索性，未宣称全局跨方法 FDR。
+q<0.05 indicates reference-set enrichment relative to the input background, not clustering accuracy. Genes outside Spellman are not proven nonperiodic. Sampling assumptions apply at gene-set level and coexpressed genes are dependent, so p/q are exploratory support. Corrections are per method, with no claimed global cross-method FDR.
 
-## 6. 阶段验证和峰值时序
+## 6. Phase validation and observed peak times
 
-保留原始五类标签：G1=300、S=71、S/G2=121、G2/M=195、M/G1=113，**没有擅自改成四类 G1/S/G2/M**。phase 来自历史 CellCycle98 的 Peak 列，不把其数值 Phase 列或 phase order 当作 GSE3635 的分钟数。
+Retain the original five labels: G1=300, S=71, S/G2=121, G2/M=195, M/G1=113, **without replacing them with four G1/S/G2/M classes**. Labels come from historical CellCycle98 Peak; its numeric Phase and phase order are not GSE3635 minutes.
 
-阶段富集以输入中有 Spellman 阶段注释的 784 个基因为背景；对全部 cluster×phase 检验作为一个检验族做 BH，避免把“周期基因富集”与“某阶段比例偏高”混淆。显著结果如下：
+Phase enrichment uses the 784 input genes with Spellman phase labels. All cluster x phase tests form one BH family, keeping periodic-gene enrichment distinct from overrepresentation of a particular phase. Significant results:
 
 | cluster_id | phase | phase_hits | fraction_among_matched | q_value_bh |
 | --- | --- | --- | --- | --- |
@@ -125,13 +127,13 @@ q<0.05 表示相对输入背景的参考集合富集，不能换算成聚类准�
 | 1 | S/G2 | 73 | 0.2393 | 1.081e-07 |
 | 2 | G1 | 171 | 0.5797 | 5.812e-19 |
 
-![Phase distribution](results/biological_validation/dtw/phase_distribution.png)
+![Phase distribution](../results/biological_validation/dtw/phase_distribution.png)
 
-`peak_times.csv` 列出每个基因在本数据中的全程最大值时间（如有并列取最早），是描述性观察，可能受插补影响；不代表每个周期的真实峰，也不将 t=30 min 等机械指认为 S phase。DTW 聚类允许时间变形，簇内阶段混合是可能且应报告的现象。
+peak_times.csv lists the time of each gene's global maximum in this series, taking the earliest tie. This is descriptive and may depend on imputation; it is not each cycle's true peak and does not identify, for example, 30 min automatically as S phase. DTW permits time warping, so mixed phases within clusters are possible and should be reported.
 
-## 7. 可选机制解释
+## 7. Optional mechanistic context
 
-[Pramila et al. (2002)](https://pmc.ncbi.nlm.nih.gov/articles/PMC187489/) 提供 Mcm1 与 Yox1/Yhp1 参与 ECB、M/G1 转录调控的实验背景。本分析仅展示相关基因的簇归属与观测峰时间，不能由共簇、相关性或峰值顺序推出调控因果；参考机制不等于本次聚类已重现实验证据。
+[Pramila et al. (2002)](https://pmc.ncbi.nlm.nih.gov/articles/PMC187489/) provides experimental context for Mcm1 and Yox1/Yhp1 in ECB and M/G1 transcriptional regulation. Here we show cluster membership and observed peaks only. Coclustering, correlation and peak order do not establish regulatory causality, and cited mechanisms do not mean clustering reproduced the experiments.
 
 | gene_id | symbol | cluster_id | phase | observed_peak_time |
 | --- | --- | --- | --- | --- |
@@ -148,15 +150,15 @@ q<0.05 表示相对输入背景的参考集合富集，不能换算成聚类准�
 | YMR043W | MCM1 | 0 | nan | t90 |
 | YPR019W | CDC54 | 0 | G2/M | t10 |
 
-平台中的某些历史符号与现代名称可能不同，表中主要使用下载平台的符号；YDR451C 的平台 Gene 栏为空，YHP1 名称单独由 [SGD 的 YDR451C 条目](https://wiki.yeastgenome.org/index.php/YDR451C) 确认并标注，未用于改变聚类或参考匹配。`mechanism_examples.csv` 保存完整可追溯例表。
+Some historical platform symbols differ from modern names; the table primarily retains downloaded symbols. YDR451C has blank platform Gene; YHP1 is separately confirmed and marked using the [SGD YDR451C entry](https://wiki.yeastgenome.org/index.php/YDR451C). This name does not change clustering or reference matching. mechanism_examples.csv retains the full traceable examples.
 
-## 8. 模拟集成验证（与真实验证分开）
+## 8. Supplementary simulated integration checks
 
-补充模拟包含早峰、晚峰、振荡、瞬时上调、瞬时下调和近似平坦噪声六类；N=120，T=25；seeds=101,102,103。分别改变 noise、shift、amplitude、missing、stretch 五因素，各三级；其余默认参数固定。共 216 次方法运行，包括幅度条件下的未标准化对照，完整配置见 `results/benchmarks/experiment_config.json`。指标为 ARI、NMI 和耗时，报告均值与样本标准差。
+Six classes: early peak, late peak, oscillation, transient increase, transient decrease and approximately flat noise; N=120, T=25, seeds=101,102,103. Vary noise, shift, amplitude, missing and stretch separately at three levels, keeping other defaults fixed. There are 216 method runs including unscaled amplitude comparisons. Full settings are in results/benchmarks/experiment_config.json. Report means/sample SD of ARI, NMI and runtime.
 
-模拟生成器的默认 noise=0.1；noise 因素实验显式覆盖为 0/0.15/0.4。峰函数为 `exp(-((u-c)/s)^2)`，早/晚 c=0.2/0.8、s=0.12；瞬时峰 c=0.5、s=0.08，上下调正负相反；振荡为 `sin(4πu)`；平坦模板为 0。位移为均匀随机平移并裁剪端点；幅度乘以 lognormal 系数；stretch 用 `u**exp(U(-stretch,stretch))` 的单调映射；缺失独立随机产生。随机生成真值另存，不传入聚类。
+Default noise=0.1 is overridden by 0/0.15/0.4 in the noise sweep. Peaks use exp(-((u-c)/s)^2): early/late c=0.2/0.8, s=0.12; transient c=0.5, s=0.08 with opposite signs; oscillation sin(4*pi*u); flat template 0. Shift is uniform with endpoint clipping; amplitude is lognormal; stretch is monotone u**exp(U(-stretch,stretch)); missingness is independent. Truth is saved separately and not passed to clustering.
 
-本模拟使用 **phase-sensitive** 真值；早晚峰是同形位移，DTW 可将它们视为相似，可能损害 ARI；这不自动表示 DP 实现出错。未假定 DTW 总优于基线。下表给出相位扰动的例子：
+The truth is **phase-sensitive**. Early and late peaks have the same shifted shape, so DTW may consider them similar and reduce ARI; this does not automatically indicate a DP bug. DTW is not assumed superior to baselines. Example phase-perturbation results:
 
 | condition | method | window | mean | std |
 | --- | --- | --- | --- | --- |
@@ -169,15 +171,15 @@ q<0.05 表示相对输入背景的参考集合富集，不能换算成聚类准�
 | shift=0.2 | euclidean | 0 | 0.2418 | 0.03746 |
 | shift=0.2 | pearson | 0 | 0.2329 | 0.02537 |
 
-![Supplementary benchmark](results/benchmarks/benchmark_ari.png)
+![Supplementary benchmark](../results/benchmarks/benchmark_ari.png)
 
-本表是 E 为运行验收补充的有限模拟，未提供 A/D 所需的完整研究性 benchmark、独立调参流程、shape-based 对照和规模实验，必须与组员正式版本合并；真实富集结果不能取代它们。
+This is Member E's limited acceptance-check simulation, not the full A/D research benchmark, independent tuning, shape-based comparison or scale study. Merge with the formal team versions. Real enrichment cannot replace these experiments.
 
-## 9. 运行验收与复现
+## 9. Acceptance checks and reproduction
 
-环境：Python 3.13.14，Windows；使用新建 `.venv` 从 requirements.txt 安装依赖，精确版本锁在 `requirements-lock.txt`。测试覆盖 DTW 手算/边界、window0=Euclidean、距离对称、常值 Pearson、重复/不等间隔插值、聚类并列处理、Fisher 与超几何一致性和 BH 校正。
+Environment: Python 3.13.14 on Windows, a fresh .venv installed from requirements.txt with exact versions in requirements-lock.txt. Tests cover hand-computed/boundary DTW, window0=Euclidean, symmetry, constant-series Pearson, duplicate/unequal-time interpolation, clustering ties, Fisher-hypergeometric equivalence and BH correction.
 
-验收记录：
+Acceptance record:
 
 ```json
 {
@@ -202,7 +204,7 @@ q<0.05 表示相对输入背景的参考集合富集，不能换算成聚类准�
 }
 ```
 
-命令、退出码与逐条日志见 `results/acceptance.json` 和 `results/acceptance_logs/`；完整命令和数据协议见 [README.md](README.md)。正式真实数据可直接执行：
+Commands, exit codes and logs are in results/acceptance.json and results/acceptance_logs/. See [README.md](README.md) for original commands and contracts. The original real-data reproduction commands were:
 
 ```powershell
 cd D:\BMI\project11
@@ -210,23 +212,23 @@ cd D:\BMI\project11
 .\.venv\Scripts\python.exe biological_validation.py --assignments results/reproduce_dtw/assignments.csv --reference data/references/spellman800.csv --expression results/reproduce_dtw/processed_input.csv --output results/reproduce_dtw
 ```
 
-## 10. 交付清单和仍需组员协作的事项
+## 10. Delivery checklist and remaining team integration
 
-- [x] `data/gse3635/`：原始 tar/GPR、官方 normalized matrix/SOFT、platform、samples、ID mapping、QC、非标准化/标准化矩阵、来源 SHA256。
-- [x] `biological_validation.py`：精确 ID 匹配、参考覆盖、Fisher/BH、phase summary、observed peak。
-- [x] `results/biological_validation/{dtw,euclidean,pearson}/`：全体 assignments、medoids、轨迹图、heatmap、富集和配置。
-- [x] `main.py`、requirements、README、运行检查和源码哈希。
-- [x] 生物学支持与模拟准确率严格区分，来源及统计表可追溯。
-- [ ] A–D 真实成员姓名、源码版本、提交号与正式模拟 benchmark 尚未提供，详见 [integration_handover.md](docs/integration_handover.md)。当前相关模块是本次独立集成实现，不能标成组员已提交成果。
+- [x] data/gse3635/: raw tar/GPR, official normalized matrix/SOFT, platform/samples, mapping/QC, unscaled/scaled matrices and source SHA256.
+- [x] biological_validation.py: exact-ID matching, reference coverage, Fisher/BH, phase summary and observed peaks.
+- [x] results/biological_validation/{dtw,euclidean,pearson}/: all assignments, medoids, curves, heatmaps, enrichment and configurations.
+- [x] main.py, requirements, README, execution checks and source hashes.
+- [x] Biological support is separated from simulated accuracy, with traceable sources and statistical tables.
+- [ ] At the original delivery, actual A-D member names, source versions, commits and formal benchmark were not supplied; see the historical docs/integration_handover.md reference. These independent integration modules must not be labelled as submitted team-member results.
 
-本次没有生物学重复，z-score 会丢失幅度，缺失值插补和历史 ID 不匹配均有影响；簇分离度较低、扫描日期混杂、基因间依赖和小候选参数范围限制了解释。所有结果均应作为探索性课程分析。
+There are no biological replicates. Z-score removes amplitude; imputation and historical-ID mismatch affect results. Low separation, scan-date confounding, gene dependence and limited candidate settings constrain interpretation. Results are exploratory course analysis.
 
-## 11. 参考文献与用途
+## 11. References and use
 
-1. [GEO GSE3635](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE3635)、[GPL1914](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL1914)：本次实验与平台的原始 metadata。
-2. [Spellman et al. (1998), DOI 10.1091/mbc.9.12.3273](https://pmc.ncbi.nlm.nih.gov/articles/PMC25624/)：800 周期基因参考的原始研究，不是全部簇 Ground Truth。
-3. [Bioconductor yeastCC v1.50.0](https://bioconductor.org/packages/3.22/data/experiment/html/yeastCC.html)：参考名单和历史阶段表的实际下载来源；包文件 URL 及 SHA256 见 manifest。
-4. [Pramila et al. (2002), DOI 10.1101/gad.1034302](https://pmc.ncbi.nlm.nih.gov/articles/PMC187489/)：可选 ECB/Mcm1/Yox1/Yhp1 机制背景，与 GSE3635 关联论文一致。
-5. [Aach & Church (2001), DOI 10.1093/bioinformatics/17.6.495](https://pubmed.ncbi.nlm.nih.gov/11395426/)：时间序列对齐方法背景；本项目的 DP 与聚类代码自行编写，未将该论文当作现成完整聚类程序。
+1. [GEO GSE3635](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE3635) and [GPL1914](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL1914): original experiment/platform metadata.
+2. [Spellman et al. (1998), DOI 10.1091/mbc.9.12.3273](https://pmc.ncbi.nlm.nih.gov/articles/PMC25624/): original study of the approximately 800 periodic genes, not complete ground truth for every cluster.
+3. [Bioconductor yeastCC v1.50.0](https://bioconductor.org/packages/3.22/data/experiment/html/yeastCC.html): actual downloaded list/phase-table source; package URL and SHA256 are in the manifest.
+4. [Pramila et al. (2002), DOI 10.1101/gad.1034302](https://pmc.ncbi.nlm.nih.gov/articles/PMC187489/): optional ECB/Mcm1/Yox1/Yhp1 context, consistent with the GSE3635-associated paper.
+5. [Aach & Church (2001), DOI 10.1093/bioinformatics/17.6.495](https://pubmed.ncbi.nlm.nih.gov/11395426/): time-series alignment background. Project DP/clustering code was written independently; the paper is not treated as a ready-made complete clustering program.
 
-来源声明：保留原始文件的使用限制；CellCycle98 明示非商业用途，yeastCC 包为 Artistic-2.0。本交付用于课程研究，未额外授予上游数据再分发权利。
+Source notice: retain original usage restrictions. CellCycle98 specifies noncommercial use; yeastCC uses Artistic-2.0. This delivery is for course research and grants no additional upstream redistribution rights.

@@ -24,7 +24,7 @@ from pathlib import Path
 from metrics import clustering_scores
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_TEAM = HERE.parent / "小组成员压缩包" / "BMI"
+DEFAULT_TEAM = HERE.parent / "\u5c0f\u7ec4\u6210\u5458\u538b\u7f29\u5305" / "BMI"
 METHODS = ["standard", "time", "time-dynamics", "diagonal-time-dynamics", "diagonal-time", "euclidean", "pearson"]
 TASKS = {"phase6": (6, "true_cluster"), "shape5": (5, "shape_cluster")}
 CODE_PATHS = ["zrz/dtw/dtw.py", "zrz/dtw/euclidean.py", "zrz/dtw/pearson.py", "xqf/xqf_clustering/k_medoids.py"]
@@ -53,7 +53,7 @@ def write_csv(path, fields, rows):
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    temporary.write_text(json.dumps(value, ensure_ascii=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     temporary.replace(path)
 
 
@@ -100,7 +100,7 @@ def source_lock(team, output):
 
 
 def collect_datasets(team, groups, dtw):
-    simulated = team / "wpj" / "predata" / "数据准备" / "outputs" / "simulated"
+    simulated = team / "wpj" / "predata" / "\u6570\u636e\u51c6\u5907" / "outputs" / "simulated"
     datasets = []
     for group in groups:
         if group == "sweep":

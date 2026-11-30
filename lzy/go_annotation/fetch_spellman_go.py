@@ -23,7 +23,7 @@ def sha(path):
 
 
 def dump(path, obj):
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(obj, ensure_ascii=True, indent=2) + '\n', encoding='utf-8')
 
 
 def write_csv(path, fields, rows):

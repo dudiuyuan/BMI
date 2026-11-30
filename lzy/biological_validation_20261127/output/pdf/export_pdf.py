@@ -4,8 +4,8 @@ import base64,hashlib,html,json,re,subprocess
 
 ROOT=Path(__file__).resolve().parents[2]
 OUT=Path(__file__).resolve().parent
-SOURCE=ROOT/'分析过程与结果.md'
-PDF=OUT/'分析过程与结果_含图版.pdf'
+SOURCE=ROOT/'analysis_process_and_results.md'
+PDF=OUT/'analysis_process_and_results_with_figures.pdf'
 METHODS=['standard','time','time-dynamics','diagonal-time-dynamics','diagonal-time','euclidean','pearson']
 
 
@@ -85,19 +85,15 @@ def convert():
     figure {margin:5mm 0 6mm;break-inside:avoid;} img {display:block;width:100%;height:auto;max-height:237mm;object-fit:contain;}
     figcaption {font-size:8pt;color:#56677b;line-height:1.4;text-align:center;margin-top:2mm;} a{color:#1b5b88;text-decoration:none;}
     '''
-    document='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Biological validation - 分析过程与结果</title><style>'+css+'</style><body>'+''.join(blocks)+'</body></html>'
+    document='<!doctype html><html lang="en"><meta charset="utf-8"><title>Biological validation - methods and results</title><style>'+css+'</style><body>'+''.join(blocks)+'</body></html>'
     target=OUT/'print_report.html';target.write_text(document,encoding='utf-8')
-    command=['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','--headless','--disable-gpu',
-        '--no-pdf-header-footer','--allow-file-access-from-files','--no-first-run',
-        '--user-data-dir='+str(OUT/'tmp/edge_profile'),'--print-to-pdf='+str(PDF),target.as_uri()]
-    result=subprocess.run(command,capture_output=True,timeout=120)
-    if result.returncode or not PDF.exists():
-        raise RuntimeError(result.stderr.decode(errors='replace'))
+    from render_reportlab import run
+    run()
     assert SOURCE.read_bytes()==source_bytes,'Source Markdown changed'
     from pypdf import PdfReader
     reader=PdfReader(PDF)
     extracted='\n'.join(page.extract_text() for page in reader.pages)
-    assert '数据' in extracted and 'GO' in extracted and '362' in extracted
+    assert 'data' in extracted.lower() and 'GO' in extracted and '362' in extracted
     metadata=dict(source_sha256=hashlib.sha256(source_bytes).hexdigest(),source_unchanged=True,
         embedded_figures=image_count,pages=len(reader.pages),pdf_bytes=PDF.stat().st_size,
         pdf_sha256=hashlib.sha256(PDF.read_bytes()).hexdigest(),

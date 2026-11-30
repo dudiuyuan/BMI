@@ -150,7 +150,6 @@ def run(args):
                 if len(predicted) != len(gene_ids) or set(predicted) != set(range(k)):
                     raise ValueError('Invalid clustering output')
 
-                # Read truth after clustering; match by ID because preprocessing can remove rows.
                 truth, n_input = get_true_labels(folder, gene_ids, column)
                 scores = clustering_scores(truth, predicted)
                 prediction_file = output / f'{task}.csv'

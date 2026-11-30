@@ -1,11 +1,11 @@
 {
   "pages": 24,
   "embedded_images": 13,
-  "embedded_chinese_fonts": true,
+  "embedded_fonts": true,
   "source_unchanged": true,
-  "source_sha256": "6fb4fe31ce62a1b97eba3984ef62f548d5aaf69eb531f4de84b8caf866ae6e9d",
-  "pdf_sha256": "ebbaa700b5a13d5aa23c2a2159593e462233d6644f427e37750583b3d4ca87d6",
-  "pdf_bytes": 3786491,
+  "source_sha256": "1e10872d60509dbc850fcbc4e66efc83d225e542f50bc5bbad0876aac2cb21c0",
+  "pdf_sha256": "73914f81491dce6902dc377d424364e14c71d6839accbfcd7cbf3e535e62e7ef",
+  "pdf_bytes": 3531799,
   "figure_files": [
     "figures\\Archived_DTW_Nearest_Genes.png",
     "figures\\Archived_DTW_Nearest_Genes_Centered.png",

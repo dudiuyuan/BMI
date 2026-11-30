@@ -1,10 +1,12 @@
-# Project 11 · Member E 可运行交付
+# Project 11: Member E runnable delivery
 
-本目录实现 GSE3635 来源核查、数据清洗、无监督聚类、生物学富集验证和通用 CSV 命令行。完整结果及方法解释见 [Member_E_summary.md](Member_E_summary.md)。
+> Historical archive of the 2026-10-26 delivery. Commands and completion claims below describe that original state; retired scripts are not restored by the English translation. Current analyses are in the dated sibling directories.
 
-## 快速运行（Windows PowerShell）
+This directory implements GSE3635 source checks, cleaning, unsupervised clustering, biological enrichment validation and a generic CSV CLI. See [Member_E_summary.md](Member_E_summary.md) for results and methods.
 
-建议使用 Python 3.13（本次实测版本），在此目录执行。数据已经随目录保存，重跑无需联网下载数据；首次安装依赖需要联网。
+## Quick start: Windows PowerShell
+
+Python 3.13 was tested and is recommended for this archived delivery. Data are supplied, so rerunning does not require data downloads; installing dependencies initially requires network access.
 
 ```powershell
 cd D:\BMI\project11
@@ -14,12 +16,12 @@ python -m venv .venv
 .\.venv\Scripts\python.exe main.py --input data/gse3635/gene_log10ratio_with_missing.csv --method dtw --k 6 --window 1 --output results/example_cli --seed 11
 ```
 
-这里的 `k=6, window=1` 是演示命令；正式分析使用 `results/biological_validation/selected_parameters.json` 中由预先指定规则选出的参数。所有 CLI 参数都可修改，无需编辑源码。基线切换为 `--method euclidean` 或 `--method pearson`；保留幅度信息用 `--scaling none`。`--window` 是采样点索引半径，在本数据上每单位对应 10 分钟，基线忽略该参数。
+The example `k=6, window=1` is a demonstration. Formal settings were selected by the predefined rule in `results/biological_validation/selected_parameters.json`. CLI options can change without editing source. Use `--method euclidean` or `--method pearson` for baselines and `--scaling none` to retain amplitude. `--window` is an index radius, 10 minutes per unit here; baselines ignore it.
 
-## 从原始文件完整重建
+## Full reconstruction from original files
 
 ```powershell
-# 如来源文件已在 data 中，跳过此下载步骤。
+# Skip downloading if the source files already exist in data.
 powershell -ExecutionPolicy Bypass -File download_sources.ps1
 .\.venv\Scripts\python.exe prepare_gse3635.py --archive ../GSE3635_RAW.tar
 .\.venv\Scripts\python.exe analyze_real.py
@@ -29,40 +31,40 @@ powershell -ExecutionPolicy Bypass -File download_sources.ps1
 .\.venv\Scripts\python.exe build_report.py
 ```
 
-已有原始 tar 也保存在 `data/gse3635/raw/GSE3635_RAW.tar`，若原目录未保留，可用这个路径替换 `--archive`。正式分析是全部保留基因分析；距离矩阵为 N×N、float32，单矩阵约 144 MiB，运行时另有中间数组，建议留出数 GB 内存。首次 Numba 编译会增加启动耗时。
+The raw archive is also saved at `data/gse3635/raw/GSE3635_RAW.tar`; substitute this for `--archive` if the original location is unavailable. Formal analysis uses all retained genes. An NxN float32 matrix occupies approximately 144 MiB, with additional intermediates; allow several GB of memory. Initial Numba compilation adds startup time.
 
-## 输入输出协议
+## Input/output contract
 
-CSV 第一列 `gene_id`，其余列为数值时间名 `t0,t10,t20,...`；行是基因，列是时间点。时间列按数值排序，允许不等间隔；至少两个不同时间点。不要把 `true_cluster` 或其他注释列混入表达矩阵。缺失值留空/NaN；非数字文本报错；无限值按缺失处理。gene ID 需先与参考统一；通用 CLI 保留传入 ID，不擅自推断别名。
+CSV begins with `gene_id`, followed by numeric time-column names such as `t0,t10,t20,...`. Rows are genes and columns are time points, sorted numerically; unequal intervals are allowed and at least two distinct times are required. Exclude true_cluster and annotation columns from expression. Missing values are blank/NaN; nonnumeric text raises an error; infinity is treated as missing. Harmonize IDs with references beforehand; the CLI preserves supplied IDs without guessing aliases.
 
-`main.py` 输出 `assignments.csv`、`medoids.csv`、`medoid_curves.png`、`heatmap.png`、`processed_input.csv`、`preprocessing_audit.csv`、`run_config.json`。重复 ID 逐时间点取中位数；默认剔除缺失比例大于 20% 或有效点少于 2 的基因；按实际时间线性插值，端点采用最近值；z-score 使用总体标准差（ddof=0），常值序列变为零。z-score 去掉幅度及基因均值，不应据此声称幅度恢复准确。
+`main.py` writes assignments.csv, medoids.csv, medoid_curves.png, heatmap.png, processed_input.csv, preprocessing_audit.csv and run_config.json. Duplicate IDs use per-time-point medians. Defaults remove genes with >20% missing or fewer than two valid points, interpolate on actual times with nearest-value endpoints, and use population SD (ddof=0) for z-score; constants become zero. Z-score removes amplitude and gene mean, so it does not support claims of amplitude recovery.
 
-单独验证其他成员产生的分簇：
+To validate assignments produced by another member separately:
 
 ```powershell
 .\.venv\Scripts\python.exe biological_validation.py --assignments results/biological_validation/dtw/assignments.csv --reference data/references/spellman800.csv --expression results/biological_validation/dtw/processed_input.csv --output results/revalidate
 ```
 
-## 代码与组员对接
+## Code interfaces and team integration
 
-| 文件 | 接口 / 对接对象 |
+| File | Interface / integration role |
 |---|---|
-| `preprocessing.py` | `preprocess(frame, scaling, max_missing) -> clean_frame, log, audit`；与 A 共享 |
-| `dtw.py` | `dtw(x, y, window)`；与 B 对接；核心 DP 自实现，Numba 仅加速 |
-| `distance_matrix.py` | `distance_matrix(X, method, window) -> D`；统一三种距离 |
-| `clustering.py` | `cluster(D, k, seed, n_init) -> labels, medoid_indices, objective, iterations`；与 C 对接 |
-| `main.py` | 通用入口；不导入生物学参考或模拟真值 |
-| `analyze_real.py` | 18 组 k/window 无监督搜索、三种距离完整运行、最后才读参考 |
-| `biological_validation.py` | Fisher、BH、phase 分布、参考匹配审计；E 主体 |
-| `simulation.py` / `benchmark.py` | 五类扰动的集成补充验证；待与 A/D 正式版本合并 |
-| `build_report.py` | 由结果表自动生成中文总结，不手填统计成绩 |
+| `preprocessing.py` | `preprocess(frame, scaling, max_missing) -> clean_frame, log, audit`; shared interface with A |
+| `dtw.py` | `dtw(x, y, window)`; interface with B; self-written core DP with Numba acceleration only |
+| `distance_matrix.py` | `distance_matrix(X, method, window) -> D`; unifies three distances |
+| `clustering.py` | `cluster(D, k, seed, n_init) -> labels, medoid_indices, objective, iterations`; interface with C |
+| `main.py` | Generic entry point; imports no biological reference or simulated ground truth |
+| `analyze_real.py` | Unsupervised search over 18 k/window settings, full runs of three distances, reference read only afterward |
+| `biological_validation.py` | Fisher, BH, phase distributions and reference matching audit; core Member E validation |
+| `simulation.py` / `benchmark.py` | Supplementary integration checks across five perturbations; to be merged with the formal A/D versions |
+| `build_report.py` | Generates the result summary from saved tables rather than hand-entering statistical scores |
 
-距离为 DTW 累加平方局部代价后开方，不按路径长度归一化；窗口 `|i-j|<=w`。不同长度的单对序列要求 `w>=abs(n-m)`。无窗口可用单对 `window=None`；CSV 矩阵中所有序列共享列。单对复杂度 O(Tw)，rolling rows 空间 O(T)，完整矩阵空间 O(N²)。窗口 0 与 Euclidean 一致。Pearson 距离 `1-r`，常值与非常值约定距离 1、两个常值距离 0。k-medoids 是多起点交替更新版本，不保证全局最优，不等同于完整 PAM swap。
+DTW is the square root of accumulated squared local cost, without path-length normalization, in a band of index radius w. Unequal lengths require w>=abs(n-m); a single-pair window=None is unconstrained. CSV rows share columns. Pairwise time is O(Tw), rolling-row memory O(T), and full-matrix memory O(N^2). Window 0 equals Euclidean. Pearson distance is 1-r, defined as 1 for constant/nonconstant and 0 for two constants. Multistart alternating k-medoids does not guarantee a global optimum and is not full PAM swap.
 
-当前工作区未提供 A–D 成员源码、真实版本号或成员姓名，因此本目录中的相关模块是供集成使用的独立实现。参见 `docs/integration_handover.md`，其待填字段须由组员提供，不能冒充已收集完成。
+At the original delivery, member A-D source code, actual versions and member names were unavailable. These modules were independent implementations for integration. Missing fields in docs/integration_handover.md had to be supplied by members, not represented as already collected.
 
-## 数据使用和结论边界
+## Data use and interpretation limits
 
-原始 GEO 与平台信息保留其来源；平台描述为非商业分发。yeastCC 包许可为 Artistic-2.0；其中历史 `CellCycle98.txt` 第一行另明确标注非商业用途，已原样保留。本交付用于课程研究；对外重新分发应保留原始声明并遵守其适用条款。
+Original GEO and platform provenance is retained; the platform describes noncommercial distribution. yeastCC uses Artistic-2.0, and the historical CellCycle98.txt first line separately states noncommercial use. This delivery is for course research; redistribution must retain original notices and comply with applicable terms.
 
-真实数据富集结果仅代表参考基因集合的生物学支持，不是聚类准确率。800 基因不是所有真实簇的完整 Ground Truth。模拟 ARI/NMI 单独报告；这套小规模集成 benchmark 不能替代 D 的正式评测、额外生成算法设计及规模实验。
+Real-data enrichment is supporting biological evidence for a reference set, not clustering accuracy. The 800 genes are not complete ground truth for every real cluster. Simulated ARI/NMI are separate. This small integration benchmark does not replace Member D's formal evaluation, additional generator design or scale experiments.

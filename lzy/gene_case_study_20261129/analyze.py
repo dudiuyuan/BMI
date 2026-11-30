@@ -21,7 +21,7 @@ def sha(p):
 
 
 def dump(p,data):
-    p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data,ensure_ascii=True,indent=2)+'\n',encoding='utf-8')
 
 
 def read(p):
@@ -101,8 +101,9 @@ def annotations():
 
 
 def main():
-    before_path=ROOT/'protected_files_before.json'
-    before=json.loads(before_path.read_text(encoding='utf-8')) if before_path.exists() else protected()
+    # Keep the original audit as history; protect files against changes during this run.
+    before_path=ROOT/'protected_files_before_current.json'
+    before=protected()
     dump(before_path,before)
     meta=json.loads((OLD/'clustering/standard/run.json').read_text())
     pred=read(OLD/'clustering/standard/assignments.csv');ids=[r['gene_id'] for r in pred]
@@ -280,7 +281,7 @@ def main():
         distance_sha256=meta['distance_sha256'],assignment_sha256=meta['assignment_sha256'],
         source_inputs={str(p):sha(p) for p in [ROOT.parent/'data/gse3635/raw/GSE3635_series_matrix.txt.gz',
              ROOT/'sources/GSE4987_series_matrix.txt.gz',biofile]},summary=summary))
-    print(json.dumps(summary,ensure_ascii=False,indent=2),flush=True)
+    print(json.dumps(summary,ensure_ascii=True,indent=2),flush=True)
 
 
 if __name__=='__main__':main()

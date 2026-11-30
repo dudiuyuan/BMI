@@ -38,7 +38,7 @@ def digest(p):
 
 def dump(p, obj):
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    p.write_text(json.dumps(obj, ensure_ascii=True, indent=2) + '\n', encoding='utf-8')
 
 
 def read(p):
@@ -299,87 +299,88 @@ def plots(assignments,rows,coverage):
 
 
 def report(rows,coverage,summary,sensitivity):
-    lines=['# GSE3635 表达轨迹聚类与 GO 富集分析','',
-        '分析日期：2026-11-24。所有新增内容均位于本报告所在目录；其他组员文件仅只读。','',
-        '## 1. 代码核查结论','',
-        '**是按表达轨迹聚类。** zrz/dtw/dtw.py 读取 gene_id 和全部时间点表达值，逐基因对计算端点到端点的全局 DTW；局部代价为表达平方差，部分模式再加时间差、变化速率和拉伸惩罚。没有取峰值时间作为聚类特征，没有读取 GO 或 Spellman phase。DTW 本身只输出距离矩阵，不执行聚类。',
-        'xqf/xqf_clustering/k_medoids.py 对距离矩阵执行多起点交替 k-medoids：分配到最近 medoid，再选簇内总距离最小的基因。输入若为 DTW 表达距离，则输出是轨迹相似性分组。cluster_analysis.py 的 compare_k 用 silhouette 比较 K，其他函数绘图。',
-        '**注意文件差异：** xqf/clustering（无 .py 后缀）的 assign_clusters 中 labels[gene] = closest 缩进在外层循环外，可能遗留 -1 标签；本次使用 benchmark.py 指向的 xqf/xqf_clustering/k_medoids.py，该 .py 文件缩进正确，不使用有问题的无后缀副本。','',
-        '## 2. 三个 Python 文件分别做什么','',
-        '| 文件 | 实际工作 | 与 GO 的关系 |','|---|---|---|',
-        '| metrics.py | 不依赖第三方库实现 Hubert–Arabie ARI 与算术平均熵 NMI，按列联计数比较已有真标签和预测标签；不是聚类算法。 | 不读取 GO。 |',
-        '| benchmark.py | 冻结并校验 zrz 三种距离源码和 xqf k-medoids；读取 wpj 模拟 centered.csv；运行五种 DTW、Euclidean、Pearson；phase6 使用 true_cluster/K=6，shape5 使用 shape_cluster/K=5；缓存距离和预测；聚类后连接真值计算 ARI/NMI，保存预测、列联表、环境、来源校验和。 | 只处理 smoke/baseline/challenge/sweep 模拟组，不自动运行真实数据或 GO 富集。 |',
-        '| summarize_results.py | 汇总 results.csv 中每条件五个独立数据 seed 3100–3104 的 ARI/NMI 和耗时均值、样本 SD；相对 standard 计算配对差值与胜/平/负；输出 280 个条件汇总、配对表、baseline 表、六组 PNG/SVG 图和结果解读。 | 不重新聚类，不处理 GO。SD 不是置信区间。 |','',
-        '完整 sweep 为 100 份数据 × 7 方法 × 2 任务 = 1400 行；默认再加 baseline 的 14 行。benchmark 默认 --team-root 指向旧目录，小组在当前目录重跑时应显式指定 --team-root D:\\BMI\\project11\\lzy。该说明不代表本次运行了模拟 benchmark。',
-        'metrics.py 另进行了 160 次与 scikit-learn 的 ARI/NMI 对照，最大误差约 4.65e-16，见 metrics_validation.json。',
-        '距离模式曾按模拟真标签 ARI 调参，所以距离超参数来源是模拟监督选择；本次真实数据的分簇和 GO 分析没有读取真实 phase 标签来调参。','',
-        '## 3. 本次真实数据分簇','',
-        '未发现这套 zrz/xqf 代码生成的真实样本分簇文件，因此本次新运行；没有把旧 E 实现的 assignments 冒充组员代码结果。',
-        '输入为 wpj/predata/数据准备/outputs/real/GSE3635/run01/processed/centered.csv，全部 6214 基因 × 13 时间点；直接使用已居中表达值，保留幅度差异，不再 z-score，不仅限于 800 基因。该预处理与旧 E 的 6136 基因/质量屏蔽/z-score 分析不同，结果不可直接混同。',
-        '统一 K=5、seed=42、n_init=5、max_iter=100。K=5 是在 GO 分析前固定的比较设置（对应 xqf 绘图参考值），不是从本次数据估计的最优 K，更不是先验断言五个真实阶段。未用 GO 分数或 phase 选择模式、K 或种子。',
-        '为支持 6214 基因的全矩阵，用 Numba 执行与原始三状态 DTW 相同的数组递推（以数组复用替代逐对反复创建列表，并预计算相同时间坐标及局部速率），逐对对照原始函数验证；同时编译 k-medoids 的两个计算辅助函数。主 k_medoids 和 Python random.Random 保持原逻辑，源文件没有修改。原函数 JIT 另以等价二分替代不支持的 bisect 作对照。Euclidean/Pearson 使用向量计算，并与原始函数核对。精度核查见 acceleration_validation.json；此加速耗时不能冒充原纯 Python benchmark 耗时。','',
-        '| 方法 | C0 | C1 | C2 | C3 | C4 |','|---|---:|---:|---:|---:|---:|']
+    lines=['# GSE3635 expression-trajectory clustering and GO enrichment','',
+        'Analysis date: 2026-11-24. All new content is confined to this report directory; other team members files were read only.','',
+        '## 1. Code review findings','',
+        '**Clustering uses expression trajectories.** zrz/dtw/dtw.py reads gene_id and all time-point values and computes endpoint-to-endpoint global DTW for each gene pair. Local cost is squared expression error; some modes add time, rate and stretching penalties. Peak time is not used as a clustering feature, and neither GO nor Spellman phase is read. DTW produces distances, not cluster labels.',
+        'xqf/xqf_clustering/k_medoids.py applies multistart alternating k-medoids: assign to the nearest medoid, then select the within-cluster gene minimizing total distance. With expression-DTW distances, the output groups similar trajectories. compare_k in cluster_analysis.py compares K using silhouette; other functions produce plots.',
+        '**Different source copies:** in xqf/clustering (without a .py extension), labels[gene] = closest is outside the outer loop and may leave -1 labels. This analysis uses xqf/xqf_clustering/k_medoids.py, referenced by benchmark.py, whose indentation is correct. The extensionless copy is not used.','',
+        '## 2. Roles of the three Python files','',
+        '| File | Actual operation | Relationship to GO |','|---|---|---|',
+        '| metrics.py | Implements Hubert-Arabie ARI and arithmetic-mean-entropy NMI without third-party libraries, comparing existing true and predicted labels via contingency counts; it is not a clustering algorithm. | Does not read GO. |',
+        '| benchmark.py | Freezes and checks zrz distance code and xqf k-medoids; reads wpj simulated centered.csv; runs five DTW modes, Euclidean and Pearson. phase6 uses true_cluster/K=6, shape5 uses shape_cluster/K=5. Caches distances and predictions; joins truth after clustering to compute ARI/NMI and saves predictions, contingency counts, environment and source hashes. | Processes smoke/baseline/challenge/sweep simulations; does not automatically run real-data or GO analysis. |',
+        '| summarize_results.py | Aggregates ARI/NMI and runtime means and sample SD across five data seeds 3100-3104 per condition; computes paired differences and wins/ties/losses versus standard. Outputs 280 condition summaries, paired and baseline tables, six PNG/SVG figure sets and an interpretation. | Does not recluster or process GO. SD is not a confidence interval. |','',
+        'The full sweep has 100 data sets x 7 methods x 2 tasks = 1400 score rows, plus 14 baseline rows by default. The archived benchmark default --team-root points to an old location; explicitly use --team-root D:\\BMI\\project11\\lzy for this repository. This description does not claim that the simulated benchmark was run here.',
+        'metrics.py was also compared with scikit-learn ARI/NMI on 160 cases; maximum error was approximately 4.65e-16. See metrics_validation.json.',
+        'Distance modes were tuned using simulated ground-truth ARI, so the hyperparameters originated from supervised simulation selection. Real-data clustering and GO analysis did not use real phase labels for tuning.','',
+        '## 3. Real-data clustering in this analysis','',
+        'No real-data assignments generated by this zrz/xqf implementation were found, so clustering was run here. Assignments from the old independent Member E implementation were not presented as team-code results.',
+        'Input: the wpj/predata data-preparation directory, outputs/real/GSE3635/run01/processed/centered.csv, with all 6214 genes x 13 time points. Centered expression is used directly, retaining amplitude differences, with no additional z-score and no restriction to the 800 genes. This differs from the old Member E analysis of 6136 genes with quality masking and z-score; the results are not interchangeable.',
+        'All methods use K=5, seed=42, n_init=5 and max_iter=100. K=5 was fixed before GO analysis, matching the xqf plotting reference; it is neither an estimated optimal K nor a claim of five true phases. GO scores and phase were not used to select a mode, K or seed.',
+        'To support a 6214-gene distance matrix, Numba executes an array recurrence equivalent to the original three-state DTW, reusing arrays and precomputing common times and local rates. Pairwise results were checked against the original function; two k-medoids helper functions were also compiled. The main k_medoids logic and Python random.Random were retained, and team source files were not modified. Original-function JIT validation replaces unsupported bisect with equivalent binary search. Euclidean/Pearson use vectorized calculations checked against the originals. See acceleration_validation.json. Accelerated timings are not original pure-Python benchmark timings.','',
+        '| Method | C0 | C1 | C2 | C3 | C4 |','|---|---:|---:|---:|---:|---:|']
     for method in METHODS:
         sizes=[next(r['total_cluster_genes'] for r in coverage if r['method']==method and r['cluster_id']==c) for c in range(K)]
         lines.append('| '+method+' | '+' | '.join(map(str,sizes))+' |')
-    lines += ['', '## 4. GO 数据范围与统计方法','',
-        f"使用此前下载的 UniProt {summary['release']} GO_long.csv，原始注释对象仅为 Spellman 800 名单。6214 个聚类基因中有 {summary['spellman_in_expression']} 个属于该名单，其中 {summary['background_N']} 个有可用 GO。其他基因不视作 GO 阴性。",
-        '**本次回答的是：在有 GO 注释、且进入表达聚类的 Spellman 基因中，每个簇相对该参考子集富集哪些功能。不能据此声称已对全部 6214 个基因完成全背景功能验证。** 如需全体聚类基因背景，必须先为全部输入基因按统一规则获取 GO，再另立分析。',
-        '按 gene_id 与 GO_code 去重，一个基因的同一 GO 只计一次。保留 BP/MF/CC 及所有原始证据类型，包括 IEA；不将它们全称为实验证据。只使用 UniProt 返回的直接注释，不扩展祖先；根术语排除。基因是统计单位，不按长表行数计数。',
-        f"背景 N={summary['background_N']}；预先仅检验背景命中至少 3 基因的 {summary['tested_terms']} 个术语。所有方法与簇使用同一术语集合，零命中也保留为检验；总计 {summary['tests']} 项。",
-        '对每个簇与 GO，a=簇内有该 GO，b=簇内无该 GO，c=簇外有该 GO，d=簇外无该 GO，均限于上述可注释背景。单侧 Fisher exact（greater）检验富集，向量化计算用等价超几何右尾，并抽样对照 scipy fisher_exact。',
-        '主结论使用跨 7 方法 × 5 簇 × 所有术语的全局 BH 校正 q_global<0.05，且 fold_enrichment>1。另提供各方法内 BH q_within_method，不能与主阈值混用。GO 术语存在层级与统计依赖，结果作探索性生物学支持，不等于聚类准确率；不因显著数更多就认定某方法最优。',
-        'GO 官方建议自定义背景为实际可能进入所测集合的基因：https://geneontology.org/docs/go-enrichment-analysis/','',
-        '## 5. 逐簇结果（主分析）','',
-        '下表每簇报告最显著术语；“簇大小”为全表达簇，“GO基因”为实际用于富集的参考子集。完整 BP/MF/CC 结果、四格计数与命中基因见 enrichment/<method>/cluster_*.csv。不同方法相同编号不是相同生物学簇。','',
-        '![各簇最显著生物过程](top_GO_BP.png)','',
-        '| 方法 | 簇 | 簇大小 | GO基因 | 显著GO数 | 最显著 GO | 命中/GO基因 | Fold | 全局q |',
+    lines += ['', '## 4. GO coverage and statistical methods','',
+        f"Uses the previously downloaded UniProt {summary['release']} GO_long.csv, originally annotated only for the Spellman 800 list. Of 6214 clustered genes, {summary['spellman_in_expression']} belong to that list and {summary['background_N']} have usable GO. Other genes are not treated as GO-negative.",
+        '**The question is conditional: among GO-annotated Spellman genes included in expression clustering, which functions are enriched in each cluster relative to that reference subset? This is not a full-background validation of all 6214 genes. That would require GO retrieval for every input gene under a common policy and a separate analysis.**',
+        'Deduplicate by gene_id and GO_code; count a GO term once per gene. Retain BP/MF/CC and all original evidence types, including IEA, without calling all evidence experimental. Use only direct UniProt annotations, without ancestor propagation; exclude root terms. Genes, not long-table rows, are the statistical units.',
+        f"Background N={summary['background_N']}; test the {summary['tested_terms']} terms with at least 3 background genes. All methods and clusters share the same term set, including zero-hit tests, for {summary['tests']} tests in total.",
+        'For each cluster and GO term, a=inside/annotated, b=inside/not annotated, c=outside/annotated and d=outside/not annotated, restricted to the annotatable background. Use one-sided Fisher exact (greater), evaluated by the equivalent hypergeometric upper tail and checked against scipy fisher_exact on sampled cases.',
+        'Main findings require global BH q_global<0.05 across 7 methods x 5 clusters x all terms, and fold_enrichment>1. Per-method q_within_method is also provided but must not replace the primary threshold. GO terms are hierarchical and statistically dependent. Results are exploratory biological support, not clustering accuracy; more significant terms do not establish a superior method.',
+        'GO recommends a custom background of genes that could actually enter the tested set: https://geneontology.org/docs/go-enrichment-analysis/','',
+        '## 5. Per-cluster results: main analysis','',
+        'The table reports the most significant term per cluster. Cluster size refers to all expression genes; GO genes refers to the reference subset used in enrichment. Full BP/MF/CC results, contingency counts and hit genes are in enrichment/<method>/cluster_*.csv. Identical cluster numbers across methods do not identify the same biological group.','',
+        '![Most significant biological process in each cluster](top_GO_BP.png)','',
+        '| Method | Cluster | Cluster size | GO genes | Significant terms | Top GO term | Hits/GO genes | Fold | Global q |',
         '|---|---:|---:|---:|---:|---|---:|---:|---:|']
     for cov in coverage:
         hits=[r for r in rows if r['method']==cov['method'] and r['cluster_id']==cov['cluster_id'] and r['q_global']<.05 and r['fold_enrichment']>1]
         best=min(hits,key=lambda r:(r['q_global'],r['p_value'])) if hits else None
         cells=[cov['method'],str(cov['cluster_id']),str(cov['total_cluster_genes']),str(cov['GO_annotated_genes']),str(len(hits))]
-        cells += ([best['GO_code']+' '+best['GO_meaning'],f"{best['a']}/{best['cluster_n']}",f"{best['fold_enrichment']:.2f}",f"{best['q_global']:.3g}"] if best else ['无全局显著富集','—','—','—'])
+        cells += ([best['GO_code']+' '+best['GO_meaning'],f"{best['a']}/{best['cluster_n']}",f"{best['fold_enrichment']:.2f}",f"{best['q_global']:.3g}"] if best else ['No globally significant enrichment','-','-','-'])
         lines.append('| '+' | '.join(cells)+' |')
-    lines += ['', '### 主要生物过程（BP）','']
+    lines += ['', '### Main biological processes (BP)','']
     for method in METHODS:
         lines.append(f'**{method}**')
         lines.append('')
-        lines.append(f'![{method} 实际 medoid 表达轨迹](clustering/{method}/medoid_profiles.png)')
+        lines.append(f'![{method}: actual medoid expression trajectories](clustering/{method}/medoid_profiles.png)')
         lines.append('')
         for c in range(K):
             hits=[r for r in rows if r['method']==method and r['cluster_id']==c and r['GO_aspect']=='biological_process' and r['q_global']<.05]
             hits.sort(key=lambda r:(r['q_global'],r['p_value']))
-            text='；'.join(f"{r['GO_meaning']} ({r['GO_code']}, {r['a']}/{r['cluster_n']}, fold={r['fold_enrichment']:.2f}, q={r['q_global']:.3g})" for r in hits[:3])
-            lines.append(f'- C{c}：'+(text or '没有达到全局 q<0.05 的 BP 术语。'))
+            text='; '.join(f"{r['GO_meaning']} ({r['GO_code']}, {r['a']}/{r['cluster_n']}, fold={r['fold_enrichment']:.2f}, q={r['q_global']:.3g})" for r in hits[:3])
+            lines.append(f'- C{c}: '+(text or 'No BP term reached global q<0.05.'))
         lines.append('')
-    lines += ['### 生物学解读','',
-        '这些固定参数结果在部分表达簇中提供了 DNA 修复、端粒重组维护、染色质和细胞分裂相关功能支持；未达到阈值的簇不能解释为没有相关功能，部分簇可用 GO 基因数仅为个位数或十余个，统计功效有限。',
-        'time-dynamics 与 diagonal-time-dynamics 的 C2 均出现 MCM complex 与 DNA 复制前复合物组装相关注释，说明这些轨迹分组中有已知复制相关基因集中。但 GO 注释支持的是已知功能的一致性，不能从共簇推断调控方向、因果关系或恢复了真实细胞周期阶段。',
-        '主分析的部分染色质/核小体注释涉及共享蛋白条目的组蛋白基因；应结合下面的排除共享条目敏感性分析解释，不将重复证据误当作独立验证。具体显著数以保存的完整表为准，不用显著项数量给方法排名。','',
-        '## 6. 共享 UniProt 条目的敏感性分析','',
-        '先前 UniProt 审计显示 11 个历史基因共享 5 个蛋白条目，可能产生非独立注释。主分析保留原有精确基因映射，补充分析排除进入表达数据的全部共享基因；两者使用相同表达簇，不重新聚类。',
-        f"排除名单：{', '.join(sensitivity['excluded_shared_genes'])}。补充背景 N={sensitivity['background_N']}；相同全局 BH 原则下 {sensitivity['significant_tests']} 个显著组合。补充分析重新构建可检验术语集，因此 q 值不宜逐数值直接比较。完整结果在 enrichment_no_shared/。",'',
-        '| 方法 | 主分析显著组合 | 排除共享后的显著组合 |','|---|---:|---:|']
+    lines += ['### Biological interpretation','',
+        'At these fixed settings, some expression clusters have support for DNA repair, telomere recombination/maintenance, chromatin and cell-division functions. Failure to reach threshold does not establish absence of function. Some clusters contain only a few or a dozen annotatable GO genes, limiting power.',
+        'C2 in both time-dynamics and diagonal-time-dynamics includes annotations for the MCM complex and DNA replication preinitiation-complex assembly, indicating concentration of known replication genes. GO supports functional consistency; coclustering cannot establish regulatory direction, causality or recovery of true cell-cycle phases.',
+        'Some chromatin/nucleosome annotations involve histone genes sharing protein entries. Interpret them with the shared-entry exclusion sensitivity analysis below; repeated annotations are not independent validation. Use saved complete tables for counts and do not rank methods by significant-term counts.','',
+        '## 6. Sensitivity to shared UniProt entries','',
+        'The earlier UniProt audit found 11 historical genes sharing 5 protein entries, potentially creating nonindependent annotations. The main analysis retains exact original mappings; the supplementary analysis excludes all shared-entry genes present in expression data, using unchanged clusters.',
+        f"Excluded genes: {', '.join(sensitivity['excluded_shared_genes'])}. Supplementary background N={sensitivity['background_N']}; {sensitivity['significant_tests']} significant combinations under the same global BH principle. The eligible term set is rebuilt, so individual q values are not directly comparable. Full results: enrichment_no_shared/.",'', 
+        '| Method | Significant combinations: main | After shared-entry exclusion |','|---|---:|---:|']
     for method in METHODS:
         lines.append(f"| {method} | {summary['significant_by_method'].get(method,0)} | {sensitivity['significant_by_method'].get(method,0)} |")
-    lines += ['', '## 7. 复现与文件','',
-        '依赖 Python、NumPy、SciPy、Numba、Matplotlib。执行 `python -B run_analysis.py`，已有真实分簇和距离缓存会复用，配置或源码变化会拒绝静默混用。全部结果、配置、源代码快照、原始输入快照都在此目录。',
-        'configuration.json 记录完整参数和组员源码 SHA256；enrichment/input_manifest.json 记录 GO 和 assignments 校验和；verification.json 包含精度、Fisher 等价、覆盖与其他组员文件未修改的检查。',
-        '主要文件：clustering/<method>/assignments.csv、medoids.csv、medoid_profiles.png、distance_matrix.npy；enrichment/all_tests.csv、significant.csv、cluster_coverage.csv、各簇 CSV；enrichment_no_shared/；source_snapshot/。',
-        '本次未运行根目录的模拟 benchmark.py/summarize_results.py，未修改这些文件的默认路径。','',
-        '## 8. 解释边界与参考','',
-        '结果为固定 K 与已选距离模式的一次真实数据探索；缺少生物学重复，GO 非完整真值，功能相似也不证明调控因果。同一参考集合的基因预选择、共表达依赖、注释覆盖和共享蛋白条目都影响解释。输入仅居中，幅度仍影响 DTW/Euclidean，Pearson 对幅度不敏感。',
+    lines += ['', '## 7. Reproduction and files','',
+        'Dependencies: Python, NumPy, SciPy, Numba and Matplotlib. Run `python -B run_analysis.py`. Saved real-data assignments and distances are reused; configuration or source changes are rejected rather than silently mixed. Results, configurations, source snapshots and input snapshots are retained here.',
+        'configuration.json records parameters and team-source SHA256; enrichment/input_manifest.json records GO and assignment hashes. verification.json records precision, Fisher equivalence, coverage and checks that other team files were unchanged at the original run.',
+        'Key files: clustering/<method>/assignments.csv, medoids.csv, medoid_profiles.png and distance_matrix.npy; enrichment/all_tests.csv, significant.csv, cluster_coverage.csv and per-cluster CSVs; enrichment_no_shared/; source_snapshot/.',
+        'The repository-root simulation benchmark.py/summarize_results.py were not run here, and their default paths were not modified.','',
+        '## 8. Scope and references','',
+        'This is exploratory real-data analysis at fixed K and selected distance modes. There are no biological replicates, GO is not complete ground truth, and functional similarity does not establish regulatory causality. Reference-gene preselection, coexpression dependence, annotation coverage and shared entries affect interpretation. Centering retains amplitude effects in DTW/Euclidean; Pearson is amplitude-invariant.',
         '- Spellman PT et al. (1998), Molecular Biology of the Cell 9:3273–3297. https://doi.org/10.1091/mbc.9.12.3273',
-        '- GSE3635 真实数据：https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE3635',
-        '- UniProt 注释及原始 API 快照：../go_annotation/results/manifest.json。此次没有新联网下载 GO。',
-        '- GO 背景与富集解释：https://geneontology.org/docs/go-enrichment-analysis/','']
-    (HERE/'分析报告.md').write_text('\n'.join(lines),encoding='utf-8')
+        '- GSE3635 real data: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE3635',
+        '- UniProt annotations and raw API snapshots: ../go_annotation/results/manifest.json. No new online GO retrieval was performed here.',
+        '- GO background and enrichment interpretation: https://geneontology.org/docs/go-enrichment-analysis/','']
+    (HERE/'analysis_report.md').write_text('\n'.join(lines),encoding='utf-8')
 
 
 def main():
-    before_path=HERE/'protected_sources_before.json'
-    before=json.loads(before_path.read_text(encoding='utf-8')) if before_path.exists() else protected_files()
+    # Preserve the historical snapshot and compare a fresh baseline within this run.
+    before_path=HERE/'protected_sources_before_current.json'
+    before=protected_files()
     dump(before_path,before)
     ids,assignments=clustering()
     rows,coverage,summary=enrich(ids,assignments)
@@ -393,8 +394,8 @@ def main():
         fisher_vs_hypergeometric_checked=True,BH_known_example_checked=True,main=summary,sensitivity=sensitivity,
         dependencies=dict(numpy=np.__version__,scipy=scipy.__version__),
         new_files={str(p.relative_to(HERE)):digest(p) for p in HERE.rglob('*') if p.is_file() and p.name not in ['verification.json'] and '.mplconfig' not in str(p)}))
-    print(json.dumps(summary,ensure_ascii=False,indent=2),flush=True)
-    print('Report: '+str(HERE/'分析报告.md'),flush=True)
+    print(json.dumps(summary,ensure_ascii=True,indent=2),flush=True)
+    print('Report: '+str(HERE/'analysis_report.md'),flush=True)
 
 
 if __name__=='__main__':

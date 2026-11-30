@@ -27,12 +27,12 @@ from math import inf, isfinite, sqrt
 from pathlib import Path
 
 MODES = {
-    'standard': ('标准 DTW，不加任何惩罚', {}),
-    'time': ('时间惩罚', {'time_penalty': 2}),
-    'time-dynamics': ('时间惩罚 + 表达变化速率', {'extend_penalty': 0.05, 'time_penalty': 0.5, 'dynamics': 0.3}),
-    'diagonal-time-dynamics': ('对角线窗口 + 时间惩罚 + 表达变化速率',
+    'standard': ('Standard DTW without penalties', {}),
+    'time': ('Time penalty', {'time_penalty': 2}),
+    'time-dynamics': ('Time penalty + expression change rate', {'extend_penalty': 0.05, 'time_penalty': 0.5, 'dynamics': 0.3}),
+    'diagonal-time-dynamics': ('Diagonal window + time penalty + expression change rate',
                                {'window': 0.25, 'extend_penalty': 0.05, 'time_penalty': 0.5, 'dynamics': 0.3}),
-    'diagonal-time': ('对角线窗口 + 时间惩罚', {'window': 0.1667, 'extend_penalty': 0.05, 'time_penalty': 2}),
+    'diagonal-time': ('Diagonal window + time penalty', {'window': 0.1667, 'extend_penalty': 0.05, 'time_penalty': 2}),
 }
 
 
@@ -152,8 +152,8 @@ def run(method, distance, definition, argv=None, description=None, extra=None):
     args = parser.parse_args(argv)
     if method == 'dtw' and args.list:
         for name, (text, params) in MODES.items():
-            shown = '，'.join(f'{k}={v:g}' for k, v in params.items()) or '全部关闭'
-            print(f'{name:<24} {text}（{shown}）')
+            shown = ', '.join(f'{k}={v:g}' for k, v in params.items()) or 'All penalties disabled'
+            print(f'{name:<24} {text} ({shown})')
         return
     if method == 'dtw' and not args.mode:
         parser.error('choose --mode (see --list)')
@@ -184,7 +184,7 @@ def run(method, distance, definition, argv=None, description=None, extra=None):
                 'distance_definition': definition, 'preprocessing': 'none (input values used as they are)',
                 'input': str(args.input.resolve()), 'input_sha256': hashlib.sha256(args.input.read_bytes()).hexdigest(),
                 'genes': n, 'timepoints': times, 'elapsed_seconds': time.perf_counter() - started}
-        (args.output/'run.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        (args.output/'run.json').write_text(json.dumps(meta, ensure_ascii=True, indent=2) + '\n', encoding='utf-8')
         print(f'Completed: {args.output} ({meta["elapsed_seconds"]:.1f}s)')
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

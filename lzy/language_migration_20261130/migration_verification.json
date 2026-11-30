@@ -1,0 +1,607 @@
+{
+  "status": "passed",
+  "date": "2026-11-30",
+  "scope": "D:\\BMI\\project11\\lzy\\lzy",
+  "non_ascii_filenames": [],
+  "CJK_text_files": [],
+  "protected_data_files": 615,
+  "all_protected_data_byte_identical": true,
+  "python_files_parsed": 30,
+  "python_contains_no_literal_CJK_or_fullwidth_punctuation": true,
+  "local_report_image_links_checked": 31,
+  "PDFs": [
+    {
+      "file": "biological_validation_20261127\\output\\pdf\\analysis_process_and_results_with_figures.pdf",
+      "pages": 28,
+      "sha256": "d0fa9dc4a27242fb5adced32e2aff9c653e40406ce9895023d6d2b75071aa6d3",
+      "embedded_images": 22
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Archived_DTW_Nearest_Genes.pdf",
+      "pages": 1,
+      "sha256": "d2e5969d96473a41669f483a2fd0e8ff11412cc107ded16e86918a6f9526da63",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Archived_DTW_Nearest_Genes_Centered.pdf",
+      "pages": 1,
+      "sha256": "95ab9cb5b580405652b5e279917a936c2362b8f306724d0b44a8a23af475639d",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\C1_Single_Timepoint_Sensitivity.pdf",
+      "pages": 1,
+      "sha256": "a8b27cd6b9262170caac9741cb8477641be8551dcd50dab0bbed94c2243f69f9",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Case_Correlation_Heatmap.pdf",
+      "pages": 1,
+      "sha256": "4b2e962951c514454a5d554e228338423865283631b4c785e8d784f9ad947f4a",
+      "embedded_images": 2
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Pair_ELM1_HSL7.pdf",
+      "pages": 1,
+      "sha256": "5e5881b74c1adbb6203b8dac4ca2745307394e086f5c40ba9db44f5d11fe98f2",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Pair_KIN2_PEX13.pdf",
+      "pages": 1,
+      "sha256": "441d1176673ff0bcfaea7d3260ef8778b7cc42e391e8989e19db8a91b61714d6",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Pair_LSM6_SHM1.pdf",
+      "pages": 1,
+      "sha256": "80574f9490585bc49a915c98cc0d55755a1269571cca69b89fc26e3e568e76b9",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Pair_LSM6_YTA12.pdf",
+      "pages": 1,
+      "sha256": "8f5c5cb56a8b43877840f2fc078fc1a15bd515627307286cdf703bea2d2e8af4",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Pair_RPB10_RPA190.pdf",
+      "pages": 1,
+      "sha256": "6dee93fab8a0cea9854c0332c0b8c2dcf713975c2fe1de6ac5d1e766aa90f1f0",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Pair_STM1_RPL27B.pdf",
+      "pages": 1,
+      "sha256": "2f5e97889cabb431cc2b9b00cce32230dcc78e14b1d1356d5f70fbb469bf78a9",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Published_Boundary_By_Cluster.pdf",
+      "pages": 1,
+      "sha256": "bf6e2fa8e335e61a227f38a4e3ca963b24c0746704c2a2b069bd5bd0aa3592b6",
+      "embedded_images": 2
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Raw_GenePix_QC.pdf",
+      "pages": 1,
+      "sha256": "c7e735a956e3c85d8035a21eab22ab3066994ea0cd96624a0b47f8ebab80c3b5",
+      "embedded_images": 0
+    },
+    {
+      "file": "gene_case_study_20261129\\figures\\Reclustering_Overlap_No10.pdf",
+      "pages": 1,
+      "sha256": "b586e960a2c4e8f14acd3e1ebe19100952dbe1a4d7ceb81a11c2bb09d188276d",
+      "embedded_images": 2
+    },
+    {
+      "file": "gene_case_study_20261129\\output\\pdf\\gene_cases_and_boundary_diagnostics_with_figures.pdf",
+      "pages": 24,
+      "sha256": "73914f81491dce6902dc377d424364e14c71d6839accbfcd7cbf3e535e62e7ef",
+      "embedded_images": 13
+    }
+  ],
+  "report_PDF_pages_visually_reviewed": 52,
+  "report_PDF_figures": 35,
+  "computational_source_comparison": {
+    "go_enrichment_20261124/run_analysis.py": {
+      "computational_functions_or_classes": 9,
+      "unchanged_AST": true,
+      "git_source_matches_migration_baseline": true
+    },
+    "biological_validation_20261127/analyze.py": {
+      "computational_functions_or_classes": 11,
+      "unchanged_AST": true,
+      "git_source_matches_migration_baseline": true
+    },
+    "go_enrichment_20261124/source_snapshot/zrz/dtw/dtw.py": {
+      "computational_functions_or_classes": 5,
+      "unchanged_AST": true,
+      "git_source_matches_migration_baseline": false
+    }
+  },
+  "independent_saved_result_checks": {
+    "go_enrichment_20261124/independent_verification.json": {
+      "status": "passed",
+      "all_6214_assignments_per_method": true,
+      "saved_labels_equal_nearest_medoids": true,
+      "objectives_checked": true,
+      "all_GO_hit_lists_and_contingency_tables_checked": true,
+      "clusters": [
+        {
+          "method": "standard",
+          "cluster": 0,
+          "genes": 2271,
+          "tests": 510
+        },
+        {
+          "method": "standard",
+          "cluster": 1,
+          "genes": 143,
+          "tests": 510
+        },
+        {
+          "method": "standard",
+          "cluster": 2,
+          "genes": 1167,
+          "tests": 510
+        },
+        {
+          "method": "standard",
+          "cluster": 3,
+          "genes": 1474,
+          "tests": 510
+        },
+        {
+          "method": "standard",
+          "cluster": 4,
+          "genes": 1159,
+          "tests": 510
+        },
+        {
+          "method": "time",
+          "cluster": 0,
+          "genes": 1699,
+          "tests": 510
+        },
+        {
+          "method": "time",
+          "cluster": 1,
+          "genes": 140,
+          "tests": 510
+        },
+        {
+          "method": "time",
+          "cluster": 2,
+          "genes": 1464,
+          "tests": 510
+        },
+        {
+          "method": "time",
+          "cluster": 3,
+          "genes": 2045,
+          "tests": 510
+        },
+        {
+          "method": "time",
+          "cluster": 4,
+          "genes": 866,
+          "tests": 510
+        },
+        {
+          "method": "time-dynamics",
+          "cluster": 0,
+          "genes": 1579,
+          "tests": 510
+        },
+        {
+          "method": "time-dynamics",
+          "cluster": 1,
+          "genes": 140,
+          "tests": 510
+        },
+        {
+          "method": "time-dynamics",
+          "cluster": 2,
+          "genes": 1501,
+          "tests": 510
+        },
+        {
+          "method": "time-dynamics",
+          "cluster": 3,
+          "genes": 2070,
+          "tests": 510
+        },
+        {
+          "method": "time-dynamics",
+          "cluster": 4,
+          "genes": 924,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time-dynamics",
+          "cluster": 0,
+          "genes": 1655,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time-dynamics",
+          "cluster": 1,
+          "genes": 132,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time-dynamics",
+          "cluster": 2,
+          "genes": 911,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time-dynamics",
+          "cluster": 3,
+          "genes": 2482,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time-dynamics",
+          "cluster": 4,
+          "genes": 1034,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time",
+          "cluster": 0,
+          "genes": 1701,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time",
+          "cluster": 1,
+          "genes": 128,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time",
+          "cluster": 2,
+          "genes": 1469,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time",
+          "cluster": 3,
+          "genes": 2046,
+          "tests": 510
+        },
+        {
+          "method": "diagonal-time",
+          "cluster": 4,
+          "genes": 870,
+          "tests": 510
+        },
+        {
+          "method": "euclidean",
+          "cluster": 0,
+          "genes": 1729,
+          "tests": 510
+        },
+        {
+          "method": "euclidean",
+          "cluster": 1,
+          "genes": 89,
+          "tests": 510
+        },
+        {
+          "method": "euclidean",
+          "cluster": 2,
+          "genes": 1481,
+          "tests": 510
+        },
+        {
+          "method": "euclidean",
+          "cluster": 3,
+          "genes": 2069,
+          "tests": 510
+        },
+        {
+          "method": "euclidean",
+          "cluster": 4,
+          "genes": 846,
+          "tests": 510
+        },
+        {
+          "method": "pearson",
+          "cluster": 0,
+          "genes": 835,
+          "tests": 510
+        },
+        {
+          "method": "pearson",
+          "cluster": 1,
+          "genes": 1210,
+          "tests": 510
+        },
+        {
+          "method": "pearson",
+          "cluster": 2,
+          "genes": 1229,
+          "tests": 510
+        },
+        {
+          "method": "pearson",
+          "cluster": 3,
+          "genes": 1239,
+          "tests": 510
+        },
+        {
+          "method": "pearson",
+          "cluster": 4,
+          "genes": 1701,
+          "tests": 510
+        }
+      ]
+    },
+    "biological_validation_20261127/independent_verification.json": {
+      "status": "passed",
+      "all_contingency_and_hit_rows_checked": 10815,
+      "BH_matches_scipy": true,
+      "exact_toy_permutation_expectation": true,
+      "all_42_S_values_recomputed_by_independent_pair_loops": true,
+      "permutations_reproducible": true
+    }
+  },
+  "changed_files": [
+    {
+      "original_file": "biological_validation_20261127\\analyze.py",
+      "current_file": "biological_validation_20261127\\analyze.py",
+      "before_sha256": "4de26d04ba25997f1ccf64722c27374044e488df28bbec9044d641d4751b6df4",
+      "after_sha256": "2b86ae09163f36f2d500d541120b95bc45a1f89941d88a84fc6c603f9cb2dc36"
+    },
+    {
+      "original_file": "biological_validation_20261127\\configuration.json",
+      "current_file": "biological_validation_20261127\\configuration.json",
+      "before_sha256": "a90c4f8d30edd7d7c84279e1a926bd73c8f067d9e81dd149578b0c54b3512dba",
+      "after_sha256": "e37c1ada2ea5697503fa175beffe824494a3bdc7c70e4a652e4acf8bdb829805"
+    },
+    {
+      "original_file": "biological_validation_20261127\\protected_files_before.json",
+      "current_file": "biological_validation_20261127\\protected_files_before.json",
+      "before_sha256": "73d85f3b43cf7c7007475300700a880becbb6268bb61c7c5641bdbf4fae90107",
+      "after_sha256": "86b900c523d13e860f740a10dbc0cea013ce59fa2fe388c033ef8b291f1d2fee"
+    },
+    {
+      "original_file": "biological_validation_20261127\\verification.json",
+      "current_file": "biological_validation_20261127\\verification.json",
+      "before_sha256": "27b43864c83946881b6b8efe30b92a15893b55277a74190bbeaa97d6e2e1a1c9",
+      "after_sha256": "649215f14875d0df24d309f5760741aaf4a8939e65c4cc19fa67bf427b6787e0"
+    },
+    {
+      "original_file": "biological_validation_20261127\\\u5206\u6790\u8fc7\u7a0b\u4e0e\u7ed3\u679c.md",
+      "current_file": "biological_validation_20261127\\analysis_process_and_results.md",
+      "before_sha256": "40255564a5a1993e5140747b23b5b6dd2f6114e5e08b6cb9817661f5b525b140",
+      "after_sha256": "1b5a39e0a7f86544e12c00437be696e03c16f956c05a6799a562643d8c5fad54"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\analyze.py",
+      "current_file": "gene_case_study_20261129\\analyze.py",
+      "before_sha256": "130be620d32a3439a90db14d1dc5d142380f59c2ee53b3b2da14eb11abce5701",
+      "after_sha256": "f43bcba54061eb04d03cd69cc42eca9bf63e54ac19de48039bf3b2c242c817e4"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\make_report.py",
+      "current_file": "gene_case_study_20261129\\make_report.py",
+      "before_sha256": "433861a84e52113d279f7a9e9fffb9fb8ed6879e12eca0a5c6da640ba840b98e",
+      "after_sha256": "71ca14ae2df585116a47a036302776b516d3a62262aacda6f4e40bb2ce5c2806"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\protected_files_before.json",
+      "current_file": "gene_case_study_20261129\\protected_files_before.json",
+      "before_sha256": "22170672d4e9486401263f4bd093515cbea90512700c3ff33886f1c1a8e843bd",
+      "after_sha256": "96b2fc7f24a6461b9fad8b092f017833a7c70f4bdc44ee7024a70fafeba3646e"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\\u57fa\u56e0\u6848\u4f8b\u4e0e\u6781\u503c\u8bca\u65ad\u62a5\u544a.md",
+      "current_file": "gene_case_study_20261129\\gene_cases_and_boundary_diagnostics.md",
+      "before_sha256": "6fb4fe31ce62a1b97eba3984ef62f548d5aaf69eb531f4de84b8caf866ae6e9d",
+      "after_sha256": "1e10872d60509dbc850fcbc4e66efc83d225e542f50bc5bbad0876aac2cb21c0"
+    },
+    {
+      "original_file": "go_annotation\\fetch_spellman_go.py",
+      "current_file": "go_annotation\\fetch_spellman_go.py",
+      "before_sha256": "027f544ade4e5c76e19317320c90be16d04607d76f4dc277e1ac8f82bf3497e8",
+      "after_sha256": "5d6fbd456596cbfa80499989e69031fef95178a5e4d0d4749695e731bdcecfac"
+    },
+    {
+      "original_file": "go_annotation\\README.md",
+      "current_file": "go_annotation\\README.md",
+      "before_sha256": "7e4a0b9e6202a67d7793e874af1e0d8345a05a1cf4b4354c32b77e83442947a3",
+      "after_sha256": "25f8a6c3d6c68ddd9509929340f00bbccc394ddbd5f361ba1a23179291e4f2d9"
+    },
+    {
+      "original_file": "go_enrichment_20261124\\configuration.json",
+      "current_file": "go_enrichment_20261124\\configuration.json",
+      "before_sha256": "4ad15040a9becdebf7e5ad660121b70f382c8269dc949a29d7f6a248a6d863b2",
+      "after_sha256": "4a72e45ef731c06352438e8fdbc752cfb1aca8ed956f97d00728c2a8e1b660f7"
+    },
+    {
+      "original_file": "go_enrichment_20261124\\protected_sources_before.json",
+      "current_file": "go_enrichment_20261124\\protected_sources_before.json",
+      "before_sha256": "2f78abe5ce028150742b8091ec06175ab5193a6abb4fd2ad67df97d889c4f2ad",
+      "after_sha256": "3a523d5b461e22745b26d3390a00844fb23c747870fbc049cadfbd3c3e82ffcc"
+    },
+    {
+      "original_file": "go_enrichment_20261124\\run_analysis.py",
+      "current_file": "go_enrichment_20261124\\run_analysis.py",
+      "before_sha256": "779d23705dabaadd6bcb09126858e63f8e51e6cecadf1571af06762215204534",
+      "after_sha256": "fa20350c8cb67c913b542a803c38ff16d27b7c77120e957b3a44371b99f79917"
+    },
+    {
+      "original_file": "go_enrichment_20261124\\verification.json",
+      "current_file": "go_enrichment_20261124\\verification.json",
+      "before_sha256": "cd842c3e22969703982fb54fc379b938cda328b64d444720eb66a6e55b9de6c2",
+      "after_sha256": "3f0b87bfb49adda3730ee0d4f4313b7817e9a39fd15e811b1b8eaa2d03ccfbab"
+    },
+    {
+      "original_file": "go_enrichment_20261124\\\u5206\u6790\u62a5\u544a.md",
+      "current_file": "go_enrichment_20261124\\analysis_report.md",
+      "before_sha256": "fee8abf7e643d04f34d7449aece72a82b1fc5c3f5bfb74faba87e1430287a7d3",
+      "after_sha256": "9607b8597b4764bc459dd60cf651f9fa8315ad933f2670118da516ce22961252"
+    },
+    {
+      "original_file": "previouswork_20261026\\Member_E_summary.md",
+      "current_file": "previouswork_20261026\\Member_E_summary.md",
+      "before_sha256": "b383607a049588ce7ded39706b08f5187b401e4aeb6cec0c437369b9e6d7d2bd",
+      "after_sha256": "778aaafa0df05caf130172861906b7870204ffcbb7a9f0e407a0e50281dc68df"
+    },
+    {
+      "original_file": "previouswork_20261026\\README.md",
+      "current_file": "previouswork_20261026\\README.md",
+      "before_sha256": "1c66716d58aa72b412c866a4af59b99cebc57fac8fdf326983f7ba636c2290ca",
+      "after_sha256": "0e8900227e60c8f48cd347322560a90a9b1605e8ddb95dee3f1217911d724ce2"
+    },
+    {
+      "original_file": "go_enrichment_20261124\\source_snapshot\\benchmark.py",
+      "current_file": "go_enrichment_20261124\\source_snapshot\\benchmark.py",
+      "before_sha256": "74efe564fd807e9daced7ebfb441cddc88ebf77930ec13f8d59f2209313e8024",
+      "after_sha256": "89953bda3da62dd77841f1668a08ec40ba277553098033422f8dd7b4f58d4489"
+    },
+    {
+      "original_file": "go_enrichment_20261124\\source_snapshot\\summarize_results.py",
+      "current_file": "go_enrichment_20261124\\source_snapshot\\summarize_results.py",
+      "before_sha256": "7b2d369a08de1937ac1d8f742c7fe6045a61fb77e6ef37153cd33a37ec9410a5",
+      "after_sha256": "1328ce729b7bc3c933637fd3e3a35f2dcd85c5297ada31e982acbf2fc7fcbb71"
+    },
+    {
+      "original_file": "go_enrichment_20261124\\source_snapshot\\zrz\\dtw\\dtw.py",
+      "current_file": "go_enrichment_20261124\\source_snapshot\\zrz\\dtw\\dtw.py",
+      "before_sha256": "b821700608d6ac8f3a7794162b4b15e82377455c6671e19b18d5efefd170cc27",
+      "after_sha256": "9d9ba127252a4725f7397a3bdc27e13001dac5021a1f5ef6250e1b72fb12d1a3"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Archived_DTW_Nearest_Genes.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Archived_DTW_Nearest_Genes.pdf",
+      "before_sha256": "17f43a618f4f1de96559556af72b2ecfb01b3031a3645999808f8a43d8949b87",
+      "after_sha256": "d2e5969d96473a41669f483a2fd0e8ff11412cc107ded16e86918a6f9526da63"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Archived_DTW_Nearest_Genes_Centered.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Archived_DTW_Nearest_Genes_Centered.pdf",
+      "before_sha256": "f7e6e1d8b0df88f424dd2bcc85d43fc34cce8b0d84b66812a4a7209566a8b7ac",
+      "after_sha256": "95ab9cb5b580405652b5e279917a936c2362b8f306724d0b44a8a23af475639d"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\C1_Single_Timepoint_Sensitivity.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\C1_Single_Timepoint_Sensitivity.pdf",
+      "before_sha256": "473807cddb0b79f1112e677fccc5e678d52a21bc5cfc15647146eb392b8deebd",
+      "after_sha256": "a8b27cd6b9262170caac9741cb8477641be8551dcd50dab0bbed94c2243f69f9"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Case_Correlation_Heatmap.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Case_Correlation_Heatmap.pdf",
+      "before_sha256": "ae66e150d4a8ba863c4bc9b037add7707956bab0b1f06df89699acfcd7b57e83",
+      "after_sha256": "4b2e962951c514454a5d554e228338423865283631b4c785e8d784f9ad947f4a"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Pair_ELM1_HSL7.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Pair_ELM1_HSL7.pdf",
+      "before_sha256": "ad589561cbfb73b0abe5ccfa4c7d3765806265134ef2006659aec562db50b388",
+      "after_sha256": "5e5881b74c1adbb6203b8dac4ca2745307394e086f5c40ba9db44f5d11fe98f2"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Pair_KIN2_PEX13.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Pair_KIN2_PEX13.pdf",
+      "before_sha256": "f3a6b44720718d6571725fb027a2e863599d7f6631670b09e77ad228107c73d5",
+      "after_sha256": "441d1176673ff0bcfaea7d3260ef8778b7cc42e391e8989e19db8a91b61714d6"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Pair_LSM6_SHM1.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Pair_LSM6_SHM1.pdf",
+      "before_sha256": "be123dff93d8389f23ffbe6dda3172ba49ba658ae42302f711a185f15633214f",
+      "after_sha256": "80574f9490585bc49a915c98cc0d55755a1269571cca69b89fc26e3e568e76b9"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Pair_LSM6_YTA12.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Pair_LSM6_YTA12.pdf",
+      "before_sha256": "ccef2fce2c60131d3b353857ed729eef506108130fc273fff8d857b5764c3b8d",
+      "after_sha256": "8f5c5cb56a8b43877840f2fc078fc1a15bd515627307286cdf703bea2d2e8af4"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Pair_RPB10_RPA190.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Pair_RPB10_RPA190.pdf",
+      "before_sha256": "d3d8fb9c23184c045c491dca58223ae5007b83439ff9d6cf4ceb902292a3e3f9",
+      "after_sha256": "6dee93fab8a0cea9854c0332c0b8c2dcf713975c2fe1de6ac5d1e766aa90f1f0"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Pair_STM1_RPL27B.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Pair_STM1_RPL27B.pdf",
+      "before_sha256": "5235a86b5030cb1a4e6b2ecdf6f365a301b439ad9a2acf151aa7d9ce5ccc0421",
+      "after_sha256": "2f5e97889cabb431cc2b9b00cce32230dcc78e14b1d1356d5f70fbb469bf78a9"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Published_Boundary_By_Cluster.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Published_Boundary_By_Cluster.pdf",
+      "before_sha256": "295f30fd6803cc168ccd0bd773a04f4d0f0767c2d841e6affc66c230b893e4b8",
+      "after_sha256": "bf6e2fa8e335e61a227f38a4e3ca963b24c0746704c2a2b069bd5bd0aa3592b6"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Raw_GenePix_QC.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Raw_GenePix_QC.pdf",
+      "before_sha256": "b8c88dcc1c5b34df253291b909ed350337f16e250933f251f18c99736b7b6369",
+      "after_sha256": "c7e735a956e3c85d8035a21eab22ab3066994ea0cd96624a0b47f8ebab80c3b5"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\figures\\Reclustering_Overlap_No10.pdf",
+      "current_file": "gene_case_study_20261129\\figures\\Reclustering_Overlap_No10.pdf",
+      "before_sha256": "9bbbb64e3d6e9c27b9f7058ca9e86ad907be05d573ffe0c4b6d05302db66f982",
+      "after_sha256": "b586e960a2c4e8f14acd3e1ebe19100952dbe1a4d7ceb81a11c2bb09d188276d"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\output\\pdf\\export_verification.json",
+      "current_file": "gene_case_study_20261129\\output\\pdf\\export_verification.json",
+      "before_sha256": "5c4a94daa12c64e0b60b54da42f1326926ce2b49c74badc7f50b64e8551549f3",
+      "after_sha256": "d59118fa4d23304e28cd1c4c0694cad561db074f5237d80a15df446f7e26bcb8"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\output\\pdf\\render_reportlab.py",
+      "current_file": "gene_case_study_20261129\\output\\pdf\\render_reportlab.py",
+      "before_sha256": "12b84a8982c65e40412df71c6c7f665b86af8acf80bc2b9ce4faa76a6270aefa",
+      "after_sha256": "fa7b55ddf98e73f3057b9f6b95cd8d307c5863fefec6d5a5165753e773fdc216"
+    },
+    {
+      "original_file": "gene_case_study_20261129\\output\\pdf\\\u57fa\u56e0\u6848\u4f8b\u4e0e\u6781\u503c\u8bca\u65ad\u62a5\u544a_\u542b\u56fe\u7248.pdf",
+      "current_file": "gene_case_study_20261129\\output\\pdf\\gene_cases_and_boundary_diagnostics_with_figures.pdf",
+      "before_sha256": "ebbaa700b5a13d5aa23c2a2159593e462233d6644f427e37750583b3d4ca87d6",
+      "after_sha256": "73914f81491dce6902dc377d424364e14c71d6839accbfcd7cbf3e535e62e7ef"
+    },
+    {
+      "original_file": "biological_validation_20261127\\output\\pdf\\export_pdf.py",
+      "current_file": "biological_validation_20261127\\output\\pdf\\export_pdf.py",
+      "before_sha256": "1cbfd3c1e2ad4da116a94ca5df428e4683b5abe47fe1fe8f624bebc78e488fb3",
+      "after_sha256": "1d7d9e2d38d393ff6617f93b5ffb038a9a5de832332cc7d5811ba79eeba3d411"
+    },
+    {
+      "original_file": "biological_validation_20261127\\output\\pdf\\export_verification.json",
+      "current_file": "biological_validation_20261127\\output\\pdf\\export_verification.json",
+      "before_sha256": "ee00632bb049d25c11cfa596a0615f7e340c21c638635226ac25fa48326cf5bb",
+      "after_sha256": "8dc06ab57b28493db1cd8b8672c87681d3fec11dc9d0496d301833a7f47e39f5"
+    },
+    {
+      "original_file": "biological_validation_20261127\\output\\pdf\\print_report.html",
+      "current_file": "biological_validation_20261127\\output\\pdf\\print_report.html",
+      "before_sha256": "d00debd0849ab4f3b3d2d842411b3e716b6845ea2bb5e7092b0279d42c7866eb",
+      "after_sha256": "aea3205528760c622b13752895bca3b7149b9dc241346e35640bb834ac11c584"
+    },
+    {
+      "original_file": "biological_validation_20261127\\output\\pdf\\render_reportlab.py",
+      "current_file": "biological_validation_20261127\\output\\pdf\\render_reportlab.py",
+      "before_sha256": "1e115bb860ece7713cbaaf04fbd78918c68dfb1bbbb5f848abc7b1a03e34a34d",
+      "after_sha256": "242769db74cb26b58a16a60c84eeb0c3f2ed07ac3f862783078dfe8e17b28c25"
+    },
+    {
+      "original_file": "biological_validation_20261127\\output\\pdf\\\u5206\u6790\u8fc7\u7a0b\u4e0e\u7ed3\u679c_\u542b\u56fe\u7248.pdf",
+      "current_file": "biological_validation_20261127\\output\\pdf\\analysis_process_and_results_with_figures.pdf",
+      "before_sha256": "f4ae261224a83e0fcc3e843b4de7d31d362a4e5a4f1728a792be5101b9929309",
+      "after_sha256": "d0fa9dc4a27242fb5adced32e2aff9c653e40406ce9895023d6d2b75071aa6d3"
+    }
+  ],
+  "note": "Original analysis verification is historical. Source descriptions, reports, filenames and serialization/audit wiring changed; scientific data and saved results did not. External non-English paths retain exact semantics through Unicode escapes."
+}

@@ -234,65 +234,65 @@ def report(rows, summary, paired_summary, output):
     lookup = {(row["task"], row["method"], row["factor"], row["level"]): row for row in summary}
     max_levels = {factor: max(row["level"] for row in summary if row["factor"] == factor) for factor in FACTORS}
     baseline = [row for row in rows if row["dataset_group"] == "baseline"]
-    lines = ["# Project 11：第一版正式模拟 benchmark 结果", "",
-             f"共 {len(rows)} 行评分：baseline {len(baseline)} 行、正式 sweep {sum(row['dataset_group']=='sweep' for row in rows)} 行。",
-             "使用 zrz 最终版七种距离、xqf 交替更新 K-medoids；直接使用 centered，聚类 seed=42、n_init=5、max_iter=100。",
-             "ARI/NMI按保留基因ID关联后计算。以下 ± 为五个数据种子的样本标准差，不是置信区间。", "",
-             "## 主要可观察结果", ""]
+    lines = ["# Project 11: first formal simulation benchmark", "",
+             f"Score rows: {len(rows)}; baseline: {len(baseline)}; formal sweep: {sum(row['dataset_group']=='sweep' for row in rows)}.",
+             "Uses seven final zrz distances and xqf alternating k-medoids with centered input, clustering seed=42, n_init=5, max_iter=100.",
+             "ARI/NMI join retained genes by ID. +/- denotes sample SD across five data seeds, not confidence intervals.", "",
+             "## Main observations", ""]
     for factor in FACTORS:
         high = max_levels[factor]
         standard = lookup['phase6', 'standard', factor, high]
         candidates = [lookup['phase6', method, factor, high] for method in METHODS]
         best = max(candidates, key=lambda row: row['ari_mean'])
-        lines.append(f"- 六类任务，{factor}={high:g}：标准DTW ARI={standard['ari_mean']:.3f}±{standard['ari_sd']:.3f}；"
-                     f"本条件七种方法中观察到的最高平均值为 {best['method']}，{best['ari_mean']:.3f}±{best['ari_sd']:.3f}。"
-                     "这仅描述该条件，不等于通用最优或统计显著。")
+        lines.append(f"Six-class task, {factor}={high:g}: standard DTW ARI={standard['ari_mean']:.3f}+/-{standard['ari_sd']:.3f}; "
+                     f"highest observed mean among seven methods: {best['method']}, {best['ari_mean']:.3f}+/-{best['ari_sd']:.3f}. "
+                     "This describes one condition, not general optimality or statistical significance.")
     shape_standard = lookup['shape5', 'standard', 'stretch_sd', max_levels['stretch_sd']]
     shape_modifications = [lookup['shape5', method, 'stretch_sd', max_levels['stretch_sd']] for method in METHODS[1:5]]
     shape_best_modification = max(shape_modifications, key=lambda row: row['ari_mean'])
-    lines += ["", "两种标签目标呈现不同取舍：例如五类形状任务的最高拉伸条件，"
-              f"标准DTW ARI={shape_standard['ari_mean']:.3f}±{shape_standard['ari_sd']:.3f}，"
-              f"四个修改配置中最高平均值为{shape_best_modification['method']}，"
-              f"{shape_best_modification['ari_mean']:.3f}±{shape_best_modification['ari_sd']:.3f}。"
-              "这与惩罚保留时间相位、但可能限制形状对齐的假设相容；单凭分数不能证明具体错误原因，需结合composition表核查。",
-              "高幅度差异时Pearson更稳健，与其相关距离弱化幅度尺度的定义相容；它也因此可能忽略具有生物学意义的表达强度差异。"]
-    for task, description in [('phase6', '六类相位任务（K=6）'), ('shape5', '五类形状任务（K=5）')]:
-        lines += ["", f"## {description}：各因素最高强度下的 ARI", "",
-                  "| 方法 | 噪声0.25 | 偏移0.16 | 幅度logSD0.6 | 缺失0.31 | 伸缩logSD0.4 |",
+    lines += ["", "The two label targets show different tradeoffs. At maximum stretch in the five-class shape task, "
+              f"standard DTW ARI={shape_standard['ari_mean']:.3f}+/-{shape_standard['ari_sd']:.3f}; "
+              f"highest mean among four modified configurations: {shape_best_modification['method']}, "
+              f"{shape_best_modification['ari_mean']:.3f}+/-{shape_best_modification['ari_sd']:.3f}."
+              "This is compatible with penalties preserving phase but constraining shape alignment. Scores alone do not establish an error mechanism; inspect composition tables.",
+              "Pearson is more robust to large amplitude differences, consistent with amplitude-invariant correlation distance; it can also ignore biologically meaningful intensity differences."]
+    for task, description in [('phase6', 'Six-class phase task (K=6)'), ('shape5', 'Five-class shape task (K=5)')]:
+        lines += ["", f"## {description}: ARI at each maximum perturbation level", "",
+                  "| Method | Noise 0.25 | Shift 0.16 | Amplitude logSD 0.6 | Missing 0.31 | Stretch logSD 0.4 |",
                   "| --- | ---: | ---: | ---: | ---: | ---: |"]
         for method in METHODS:
             cells = [f"{lookup[task,method,factor,max_levels[factor]]['ari_mean']:.3f} ± {lookup[task,method,factor,max_levels[factor]]['ari_sd']:.3f}" for factor in FACTORS]
             lines.append("| " + " | ".join([method, *cells]) + " |")
-    lines += ["", "## 与标准 DTW 的配对比较", "",
-              "每个差值来自相同数据seed、同一任务：该方法分数－standard分数。完整逐次差值见paired_runs.csv，汇总见paired_vs_standard.csv。", "",
-              "| 六类任务：最高噪声0.25 | ARI差值均值 ± SD | 五个seed胜／平／负 |", "| --- | ---: | ---: |"]
+    lines += ["", "## Paired comparison with standard DTW", "",
+              "Each difference uses the same data seed and task: method score minus standard. Individual differences: paired_runs.csv; summaries: paired_vs_standard.csv.", "",
+              "| Six-class task: maximum noise 0.25 | ARI difference mean +/- SD | Wins/ties/losses across five seeds |", "| --- | ---: | ---: |"]
     for method in METHODS[1:]:
         row = next(row for row in paired_summary if row['task']=='phase6' and row['method']==method and row['factor']=='noise_sd' and row['level']==max_levels['noise_sd'])
         lines.append(f"| {method} | {row['ari_delta_mean']:.3f} ± {row['ari_delta_sd']:.3f} | {row['ari_wins']}/{row['ari_ties']}/{row['ari_losses']} |")
-    lines += ["", "## baseline：开发数据结果，单独报告", "", "baseline参与过选参，不是独立最终测试；固定一个聚类seed的结果与此前20聚类seed平均值不必相同。", "",
-              "| 方法 | 六类ARI | 六类NMI | 五类ARI | 五类NMI |", "| --- | ---: | ---: | ---: | ---: |"]
+    lines += ["", "## Baseline: development data, reported separately", "", "Baseline participated in parameter selection and is not an independent final test. One fixed clustering seed need not equal the earlier average across 20 clustering seeds.", "",
+              "| Method | Six-class ARI | Six-class NMI | Five-class ARI | Five-class NMI |", "| --- | ---: | ---: | ---: | ---: |"]
     for method in METHODS:
         pair = {row['task']: row for row in baseline if row['method']==method}
         if len(pair) == 2:
             lines.append(f"| {method} | {float(pair['phase6']['ari']):.3f} | {float(pair['phase6']['nmi']):.3f} | {float(pair['shape5']['ari']):.3f} | {float(pair['shape5']['nmi']):.3f} |")
     missing = [row for row in rows if row['dataset_group']=='sweep' and row['factor']=='missing_rate' and float(row['level'])==max_levels['missing_rate']]
-    lines += ["", "## 运行时间、过滤与解释范围", "",
-              f"- 最高缺失条件保留 {min(int(row['n_genes']) for row in missing)}–{max(int(row['n_genes']) for row in missing)} / 150 个基因。评分是在各自保留集上完成，不能忽略样本变化。",
-              "- 图表中的距离时间和聚类时间分别记录，使用对数纵轴。两个任务复用同一距离，不能把它们相加。重复基础输入沿用原测量时间，有measurement_id和cache标记；复用不等于算法耗时0。",
-              "- 每个条件有五套独立模拟，只有一个固定外部聚类seed；内部五起点不是五套数据。这一版没有独立测量聚类初始化敏感性。",
-              "- 100个目录含重复基础条件，只有80份不同矩阵。不能将全部成绩平均成总体准确率，也不能当作100个独立重复。",
-              "- 这批参数按六类标签选择，五类任务是单列补充。它合并早晚峰，broad_peak清洗前占50/150，其他类别各25。",
-              "- 某模式同时改变多个参数；成绩说明整个配置的效果，不能仅凭模式间分差断言单个动态项或窗口的贡献。",
-              "- 平坦/噪声类是零模板加噪声，没有共同动态形状。高噪声会造成真实类别重叠。",
-              "- 耗时是本机一次计算测量；不作细微速度差的稳定性或显著性断言。",
-              "- 未做N/T规模扩展、真实GEO生物学验证或新参数搜索。真实数据与模拟ARI/NMI不能混为同一评价。", "",
-              "## 怎样检查错误", "",
-              "到 ../predictions/<dataset_id>/<method>/ 查看phase6或shape5的预测CSV和composition交叉计数。关注早晚峰合并、同一类型被拆分、平坦类混入其他类；相同ARI可能对应不同错误。", "",
-              "## 主要文件", "", "- summary.csv：280个条件的均值、样本SD及保留数。",
-              "- paired_runs.csv：相同数据seed与标准DTW的逐次分差。", "- paired_vs_standard.csv：240个条件的配对分差汇总。",
-              "- figures/：六张PNG与对应SVG，包含两任务ARI/NMI和六类任务距离/聚类耗时。", "",
-              "结果解读由程序从实测评分生成，用于组内分析；正式提交前请自行审阅并按课程要求披露AI使用。"]
-    (output / "结果解读.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines += ["", "## Runtime, filtering and interpretation limits", "",
+              f"- Maximum missingness retains {min(int(row['n_genes']) for row in missing)}-{max(int(row['n_genes']) for row in missing)} / 150 genes. Scores use each retained set; sample changes must be considered.",
+              "- Distance and clustering times are separate and plotted on logarithmic axes. Both tasks reuse one distance matrix, so their times must not be summed. Repeated base inputs retain measured time with measurement_id/cache markers; reuse is not zero algorithm runtime.",
+              "- Each condition has five independent simulations but one fixed external clustering seed. Five internal starts are not five data sets. This version does not independently quantify initialization sensitivity.",
+              "- The 100 directories include repeated base conditions and only 80 distinct matrices. Do not average all scores into overall accuracy or treat all 100 as independent replicates.",
+              "- Parameters were selected for six-class labels; the five-class task is supplementary. It merges early/late peaks, giving broad_peak 50/150 genes before cleaning and 25 per other class.",
+              "- Some modes change multiple parameters. Scores characterize complete configurations, not isolated contributions of a dynamics term or window.",
+              "- The flat/noise class is a zero template plus noise, without a common dynamic shape. High noise causes true-class overlap.",
+              "- Runtime is a single measurement on this machine, without claims of stable or significant fine speed differences.",
+              "- No N/T scaling, real-GEO biological validation or new parameter search is performed. Real-data support and simulated ARI/NMI are separate evaluations.", "",
+              "## Inspecting errors", "",
+              "Inspect phase6/shape5 predictions and composition counts under ../predictions/<dataset_id>/<method>/. Check early/late merging, class splitting and flat-class contamination; equal ARI can hide different errors.", "",
+              "## Key files", "", "- summary.csv: 280 conditions with means, sample SD and retained counts.",
+              "- paired_runs.csv: individual paired differences from standard DTW for matched data seeds.", "- paired_vs_standard.csv: 240 condition-level paired summaries.",
+              "- figures/: six PNGs with SVG counterparts, covering ARI/NMI for both tasks and six-class distance/clustering runtimes.", "",
+              "Interpretation is generated from measured scores for team review. Review before formal submission and disclose AI assistance as required by the course."]
+    (output / "results_interpretation.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main():
@@ -319,7 +319,7 @@ def main():
         input_rows=len(rows), condition_summaries=len(summary), paired_runs=len(pairs),
         paired_condition_summaries=len(paired_summary), independent_data_seeds_per_condition=5,
         uncertainty="sample SD (ddof=1), not confidence interval", plots=6), indent=2), encoding="utf-8")
-    print(json.dumps(dict(output=str(args.output), rows=len(rows), summaries=len(summary), plots=6), ensure_ascii=False))
+    print(json.dumps(dict(output=str(args.output), rows=len(rows), summaries=len(summary), plots=6), ensure_ascii=True))
 
 
 if __name__ == '__main__':

@@ -12,4 +12,4 @@ Process_coarse,euclidean,1,Mitosis and segregation,Mitosis and segregation,,367,
 Process_coarse,euclidean,1,Protein processing and turnover,Protein processing and turnover,,367,16,1,0,1,16,350,-0.011160043576707232,0.0,1.0,1.0,,,1.0,1.0,False
 Process_coarse,euclidean,1,Secretion and trafficking,Secretion and trafficking,,367,14,1,0,1,14,352,-0.010409649875901823,0.0,1.0,1.0,,,1.0,1.0,False
 Process_coarse,euclidean,1,Transcription and RNA processing,Transcription and RNA processing,,367,22,1,0,1,22,344,-0.013199614576881449,0.0,1.0,1.0,,,1.0,1.0,False
-Process_coarse,euclidean,1,Transport,Transport,,367,26,1,1,0,25,341,0.18929972053608513,14.115384615384615,0.07084468664850135,0.07084468664850135,YFL011W,YFL011W:hexose permease,0.5259681281479646,0.8265213442325158,False
+Process_coarse,euclidean,1,Transport,Transport,,367,26,1,1,0,25,341,0.18929972053608513,14.115384615384615,0.07084468664850135,0.07084468664850135,YFL011W,YFL011W:hexose permease,0.5510142294883438,0.8524848673358629,False

@@ -16,7 +16,7 @@ def read(p):
             elif v is not None and re.fullmatch(r'[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?',v):row[k]=float(v)
     return rows
 def main():
-    p=ROOT/'go_enrichment_20261124'
+    p=ROOT/'biological_validation_20261127'/'go_enrichment_20261124'
     go=load_module('english_go_report',p/'run_analysis.py')
     go.report(read(p/'enrichment/all_tests.csv'),read(p/'enrichment/cluster_coverage.csv'),
         json.loads((p/'enrichment/summary.json').read_text(encoding='utf-8')),

@@ -5,11 +5,11 @@
 | 位置 | 内容 |
 | --- | --- |
 | algorithm/ | DTW、Euclidean、Pearson 和 K-medoids。 |
-| benchmarks/ | benchmark.py 跑模拟实验，real_clustering.py 生成真实数据分簇，metrics.py 算分，biological_validation.py 验证分簇。 |
-| plotting/ | medoid 与 k 敏感性图函数，以及模拟 sweep 的汇总图。 |
+| benchmarks/ | benchmark.py 跑模拟实验，real_clustering.py 生成真实数据分簇，metrics.py 算分，validation.py 验证分簇。 |
+| plotting/ | medoid 与 k 敏感性图、模拟 sweep 汇总图，以及 biological_validation.py 生成的验证图。 |
 | data/simulated/ | simulation.py 和 generate_sweep.py，及配套的模拟矩阵、真值和 sweep。 |
 | data/real/GSE3635/ | centered.csv 是真实数据聚类的输入矩阵。 |
-| data/real/Biological_validation/ | Spellman 参考表。 |
+| data/real/Biological_validation/ | Spellman 和 GO 注释，以及真实数据验证用的四份距离矩阵。 |
 | data/preprocessing.py | 模拟数据生成后做缺失过滤、插补和中心化。 |
 | results/ | 运行产生的分簇、分数、耗时、核验记录和图。 |
 
@@ -42,20 +42,16 @@ results.csv 每行记录一个输入、距离方法和评分任务。predictions
 ~~~bash
 python3 run_experiments.py real --method euclidean
 python3 run_experiments.py biological
+python3 -m plotting.biological_validation
 ~~~
 
 随包的 centered.csv 来自 [GEO GSE3635 发布的 Series Matrix](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE3635)。数据准备时保留标准酵母 ORF，过滤缺失超过 40% 的基因，按时间做线性插补并逐基因减均值。矩阵包含 6,214 个基因和 13 个采样时间点。
 
 1. real 读取 centered.csv，计算选定的距离并跑 K-medoids，默认 k=5。输出写到 results/real_clustering/<method>/，含 assignments.csv、medoids.csv 和 run.json。要比较更多方法，分别用 --method pearson、--method standard 或其他 DTW 模式运行。完整 DTW 的两两距离计算需要较长时间。--limit 120 可先试跑，默认输出到 results/real_smoke/。
-2. biological 默认在 results/real_clustering/ 查找各方法的 assignments.csv，再与 data/real/Biological_validation/ 下的 Spellman 参考对齐。可用 --assignments-dir 改用另一份分簇输出，也可重复用 --assignment METHOD=CSV 指定分簇表。输出写到 results/biological/。加 --enrichment 可用 SciPy 做 Process 富集检验。
+2. biological 读取随包的标准 DTW、diagonal-time、欧氏和皮尔森距离矩阵，使用同一套 K-medoids 分五簇。用种子 42 的分簇做 Spellman 和 GO 富集及 10,000 次置换检验，用种子 42–61 评估稳定性。统计表和缓存写入 results/biological/。
+3. plotting.biological_validation 只读 results/biological/tables/ 中已生成的统计表，图写入 results/biological/figures/。可以单独重画。
 
-程序使用各方法共有的基因，再按 ORF 与 Spellman 匹配。Process 和 Function 分别排除缺失注释。Functional coherence 是同簇且有注释的基因对中，具有相同标签的比例。Function 以清理空格和大小写后的文本做精确匹配。置换检验固定簇及簇大小，默认打乱 1,000 次注释，报告观察值、置换均值、单侧 p 值和 BH 校正值。
-
-results/reference/real_clustering/ 保留上一版从原 BMI 仓库归档的七份分簇。若要复查参考结果，可以运行：
-
-~~~bash
-python3 run_experiments.py biological --assignments-dir results/reference/real_clustering --output results/biological_reference_check
-~~~
+置换检验在各注释场景的基因背景内打乱簇标签，保留簇大小，并对四种方法的检验结果做 BH 校正。results/reference/ 保留历史分簇和旧版验证结果。生物学验证的距离矩阵由现有 Git 忽略规则管理，分发工作目录时需随包携带。
 
 ## 单独运行算法和生成器
 
@@ -64,4 +60,4 @@ python3 -m algorithm.dtw --mode standard --input data/simulated/smoke/processed/
 python3 -m data.simulated.generate_sweep --output results/generated_sweep
 ~~~
 
-可选依赖见 requirements-optional.txt。完整模拟 benchmark 用 Python 3.12.14 和 Pillow 13.0.0 生成图表。Process 富集用 SciPy 1.13.1 验证。此包用于组内对接，最终提交时请按 ICA guidance 核对 AI 使用范围和软件文档。
+可选依赖见 requirements-optional.txt。完整模拟 benchmark 用 Python 3.12.14 和 Pillow 13.0.0 生成图表。生物学验证使用 NumPy、SciPy 和 Numba，单独绘图使用 Matplotlib。此包用于组内对接，最终提交时请按 ICA guidance 核对 AI 使用范围和软件文档。

@@ -5,8 +5,8 @@ The working materials in this directory are in English. The language migration o
 | Directory | Purpose | Main report or entry point |
 | --- | --- | --- |
 | `go_annotation/` | Traceable UniProt GO retrieval for the Spellman 800 list | `README.md`, `fetch_spellman_go.py`, `verify_go.py` |
-| `go_enrichment_20261124/` | Frozen 6214-gene clustering under seven distances, followed by conditional GO enrichment | `analysis_report.md`, `run_analysis.py` |
-| `biological_validation_20261127/` | Process/phase phi balloons, GO enrichment, permutation tests and initialization stability | `analysis_process_and_results.md`, `run_seeds.py`, `analyze.py` |
+| `biological_validation_20261127/` | Four-method biological validation: Process/phase phi balloons, GO enrichment, permutation tests and initialization stability | `run_validation.py`, `verify.py` |
+| `biological_validation_20261127/go_enrichment_20261124/` | Archived 6214-gene input, distance matrices, clustering, source snapshot and GO enrichment from the seven-method analysis | `analysis_report.md`, `verify_results.py` |
 | `gene_case_study_20261129/` | Nearest genes, literature/BioGRID evidence, GSE4987 correlations and boundary diagnostics | `gene_cases_and_boundary_diagnostics.md`, `analyze.py`, `make_report.py` |
 | `data/` | Original GEO files, platform annotation and Spellman reference data | Source manifests and reference files |
 | `results/` | Results from the retired independent Member E workflow | Historical results, not current team-code assignments |
@@ -31,16 +31,18 @@ python -B biological_validation_20261127/output/pdf/export_pdf.py
 python -B gene_case_study_20261129/output/pdf/render_reportlab.py
 ```
 
-The original per-analysis reproduction commands are retained in each report. Run statistical analyses only in their own directories, with the required NumPy/SciPy/Numba/Matplotlib environment and the original input/version checks. The two independent saved-result checkers are:
+Run the current four-method validation with `python -B biological_validation_20261127/run_validation.py`. It reads the archived expression table and the four selected distance matrices from the nested GO-enrichment directory. The original per-analysis reproduction commands in the archived reports describe their historical runs. The two independent saved-result checkers are:
 
 ```powershell
-python -B go_enrichment_20261124/verify_results.py
+python -B biological_validation_20261127/go_enrichment_20261124/verify_results.py
 python -B biological_validation_20261127/verify.py
 ```
 
 ## Provenance and language conversion
 
 Original verification files describe their original runs. Their hashes are not silently relabelled as hashes of translated code. `language_migration_20261130/before_hashes.json` and `migration_verification.json` document the transition. The source snapshot retains the original computational definitions; descriptions and reporting strings are translated.
+
+The original language-migration audit and one-time translation scripts refer to the workspace layout as it existed during that migration.
 
 Historical external paths containing non-English directory names are kept semantically exact using JSON/Python Unicode escapes. No other team member's directory was renamed. These are provenance/path values, not untranslated report prose. Internal report references use the new English names.
 

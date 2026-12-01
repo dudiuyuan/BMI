@@ -14,7 +14,7 @@ def read(p):
 
 
 def main():
-    ids=[r['gene_id'] for r in read(HERE.parent/'go_enrichment_20261124/expression_input.csv')]
+    ids=[r['gene_id'] for r in read(HERE/'go_enrichment_20261124/expression_input.csv')]
     idx={g:i for i,g in enumerate(ids)}
     annotation=read(HERE/'input/spellman_annotations.csv')
     assert len(annotation)==800 and len({r['gene_id'] for r in annotation})==800
@@ -79,7 +79,7 @@ def main():
         assert np.isclose(p,float(r['permutation_p']))
     summary=dict(status='passed',all_contingency_and_hit_rows_checked=checked,
         BH_matches_scipy=True,exact_toy_permutation_expectation=True,
-        all_42_S_values_recomputed_by_independent_pair_loops=True,permutations_reproducible=True)
+        S_values_recomputed_by_independent_pair_loops=len(perm),permutations_reproducible=True)
     (HERE/'independent_verification.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
     print(json.dumps(summary,indent=2))
 

@@ -1,0 +1,17 @@
+{
+  "expression_genes": 6214,
+  "assigned_genes_by_method": {
+    "diagonal-time-dynamics": 6214,
+    "diagonal-time": 6214,
+    "euclidean": 6214,
+    "pearson": 6214,
+    "standard": 6214,
+    "time-dynamics": 6214,
+    "time": 6214
+  },
+  "common_genes_before_annotation": 6214,
+  "matched_spellman_genes": 793,
+  "permutations": 1000,
+  "seed": 42,
+  "process_enrichment_requested": true
+}

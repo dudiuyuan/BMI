@@ -1,0 +1,9 @@
+{
+  "input_rows": 1414,
+  "condition_summaries": 280,
+  "paired_runs": 1200,
+  "paired_condition_summaries": 240,
+  "independent_data_seeds_per_condition": 5,
+  "uncertainty": "sample SD (ddof=1), not confidence interval",
+  "plots": 6
+}

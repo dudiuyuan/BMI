@@ -1,0 +1,4 @@
+# Optional packages for figures and Process enrichment.
+Pillow
+matplotlib
+scipy

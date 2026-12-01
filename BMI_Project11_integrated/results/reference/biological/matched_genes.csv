@@ -1,0 +1,794 @@
+gene_id,Process,Function
+YAL022C,unknown,unknown
+YAL040C,cell cycle,G1/S cyclin
+YAL053W,unknown,unknown
+YAL067C,drug resistance,suppressor of sulfoxyde ethionine
+YAR003W,unknown,unknown
+YAR007C,DNA replication,replication factor A; 69 kD subunit
+YAR008W,tRNA splicing,splicing endonuclease subunit
+YAR018C,unknown,protein kinase
+YAR071W,phosphate metabolism,secreted acid phosphatase
+YBL002W,chromatin structure,histone H2B
+YBL003C,chromatin structure,histone H2A
+YBL009W,unknown,unknown
+YBL023C,DNA replication,MCM initiator complex
+YBL030C,transport,mitochondrial ADP/ATP translocator
+YBL035C,DNA replication,DNA polymerase alpha; 70 kD subunit
+YBL052C,silencing,unknown
+YBL061C,cell wall biogenesis,chitin synthase regulator
+YBL063W,mitosis; spindle assembly,kinesin related protein
+YBL064C,unknown,similar to Tsa1p
+YBL098W,unknown,similar to bacterial NADP/NAD-dependent
+YBL100C,unknown,unknown
+YBL111C,unknown,unknown
+YBL112C,unknown,unknown
+YBL113C,unknown,unknown
+YBR007C,unknown,unknown
+YBR008C,fluconazole resistance,transporter; major facilitator superfamily
+YBR009C,chromatin structure,histone H4
+YBR010W,chromatin structure,histone H3
+YBR038W,cell wall biogenesis,chitin synthase II
+YBR053C,unknown,similar to rat calcium-binding protein regucalcin
+YBR054W,unknown,putative heat shock protein
+YBR067C,stress response (putative),cell wall mannoprotein
+YBR069C,transport,amino acid permease
+YBR070C,stress response,osmotolerance protein (putative)
+YBR071W,unknown,similar to Herpesvirus saimiri EERF2
+YBR073W,meiosis,helicase
+YBR083W,pseudohyphal growth,trancriptional activator
+YBR086C,unknown,similar to calcium and sodium channel proteins
+YBR087W,DNA replication,DNA polymerase processivity factor
+YBR088C,DNA replication,DNA polymerase processivity factor
+YBR089W,unknown,unknown
+YBR092C,thiamine uptake,acid phosphatase; constitutive
+YBR093C,phosphate metabolism,acid phosphatase; repressible
+YBR094W,unknown,similar to Mec1p and porcine tubulin-tyrosine
+YBR108W,unknown,similar to wheat glutenin; secalin
+YBR133C,cell cycle,Swe1p (kinase) regulator
+YBR138C,meiosis,unknown
+YBR139W,unknown,similar to serine-type carboxypeptidases
+YBR157C,unknown,unknown
+YBR158W,unknown,required for optimal growth
+YBR161W,unknown,similar to Sur1p; Hoc1p; and Och1p
+YBR200W,bud emergence,binds Cdc24p
+YBR202W,DNA replication,MCM initiator complex
+YBR204C,unknown,similar to peroxisomal serine-active lipase
+YBR242W,unknown,unknown
+YBR243C,protein glycosylation,UDP-N-acetyl-glucosamine-1-P transferase (GPT)
+YBR256C,flavin biosynthesis,riboflavin synthase; alpha chain
+YBR273C,unknown,unknown
+YBR287W,unknown,unknown
+YBR296C,unknown,similar to phosphate-repressible phosphate permease
+YCL012W,unknown,unknown
+YCL014W,cell polarity,bud site selection
+YCL022C,unknown,unknown
+YCL023C,unknown,unknown
+YCL024W,unknown,protein kinase
+YCL025C,transport,amino acid permease
+YCL027W,mating; cell fusion,SH3 domain protein
+YCL038C,unknown,unknown
+YCL040W,glycolysis,glucokinase
+YCL042W,unknown,unknown
+YCL043C,protein folding,protein disulfide isomerase
+YCL055W,karyogamy,transcription factor
+YCL061C,unknown,unknown
+YCL063W,unknown,similar to plant aminocyclopropane-1-carboxylate
+YCL065W,unknown,unknown
+YCL066W,transcription,silenced copy at HML; see YCR040W
+YCR002C,cytokinesis,septin
+YCR018C,rRNA processing,nucleolar protein
+YCR024C-A,H+ homeostasis,regulates plasma membrane H+-ATPase
+YCR040W,transcription,alpha-specific gene activator
+YCR041W,unknown,unknown
+YCR042C,transcription,TFIID associated factor (TAF)
+YCR065W,transcription (putative),forkhead family of DNA-binding proteins
+YCR069W,protein folding,peptidyl-prolyl cis-trans isomerase
+YDL003W,mitosis; sister chromatid cohesion,unknown
+YDL010W,unknown,similar to Ybr014p and glutaredoxins
+YDL011C,unknown,unknown
+YDL018C,membrane trafficking; secretion (putative),unknown
+YDL037C,unknown,similar to glucan 1:4-alpha-glucosidase
+YDL039C,unknown,unknown
+YDL048C,tRNA splicing,unknown
+YDL055C,mannose metabolism,mannose-1-phosphate guanyltransferase
+YDL089W,unknown,unknown
+YDL093W,protein glycosylation,dolichyl phosphate-D-mannose:protein O-D-mannosyltransferase
+YDL095W,protein glycosylation,dolichyl phosphate-D-mannose:protein O-D-mannosyltransferase
+YDL096C,unknown,unknown
+YDL101C,DNA repair,DNA damage-responsive protein kinase
+YDL102W,DNA replication,DNA polymerase delta catalytic 125 KD subunit
+YDL103C,unknown,unknown
+YDL105W,unknown,unknown
+YDL117W,unknown,unknown
+YDL127W,cell cycle,G1/S cyclin
+YDL128W,transport,vacuolar H+/Ca(2+) exchanger
+YDL138W,transport,glucose permease
+YDL156W,unknown,unknown
+YDL157C,unknown,unknown
+YDL163W,unknown,unknown
+YDL164C,DNA replication and repair,DNA ligase
+YDL169C,unknown,unknown
+YDL179W,cell cycle,cyclin (Pho85p)
+YDL180W,unknown,unknown
+YDL197C,transcription,anti-silencing protein
+YDL211C,unknown,unknown
+YDL227C,homothallic switching endonuclease,
+YDR001C,trehalose metabolism,alpha;alpha-trehalase
+YDR011W,4-nitroquinoline-N-oxide resistance,putative ATP-dependent permease
+YDR029W,unknown,unknown
+YDR033W,unknown,similar to Yro2p
+YDR053W,unknown,unknown
+YDR055W,unknown,similar to members of the Sps2p-Ecm33p-Ycl048p
+YDR077W,unknown,putative cell surface glycoprotein
+YDR085C,mating,cytoskeletal protein; similar to arrestins
+YDR089W,unknown,unknown
+YDR097C,DNA repair,MutS homolog; mismatch repair
+YDR113C,cell cycle,anaphase inhibitor (putative)
+YDR130C,unknown,unknown
+YDR144C,protein degradation,periplasmic aspartyl protease
+YDR146C,cell cycle,transcription factor; regulates HO
+YDR149C,unknown,unknown
+YDR150W,mitosis; nuclear migration,unknown
+YDR157W,unknown,unknown
+YDR190C,unknown,unknown
+YDR191W,silencing (telomere),similar to nuclear lamins
+YDR224C,chromatin structure,histone H2B
+YDR225W,chromatin structure,histone H2A
+YDR247W,unknown,putative protein kinase
+YDR261C,cell wall biogenesis,exo-beta-1:3-glucanase
+YDR276C,unknown,unknown
+YDR279W,unknown,unknown
+YDR297W,sphingolipid metabolism,hydroxylase
+YDR302W,unknown,similar to GPI-anchor biosynthesis protein PIG-F
+YDR307W,unknown,similar to Pmt1p
+YDR309C,bud emergence,binds Cdc42p
+YDR337W,protein synthesis,ribosomal protein; mitochondrial S28
+YDR342C,transport,hexose permease
+YDR346C,unknown,unknown
+YDR353W,pyrimidine biosynthesis,thioredoxin reductase
+YDR355C,unknown,unknown
+YDR356W,cytoskeleton,spindle pole body component
+YDR368W,unknown,similar to aldo-keto reductases
+YDR380W,unknown,similar to pyruvate decarboxylase; pyruvate
+YDR400W,unknown,similar to E. coli protein
+YDR432W,mRNA export; protein import,nuclear shuttling protein
+YDR440W,meiosis; checkpoint; transcriptional silencing,unknown
+YDR448W,chromatin structure,histone acetyltransferase complex subunit
+YDR451C,unknown,similar to Yox1p; which binds Leu-tRNA (SP:P34161)
+YDR461W,mating,a-factor precursor
+YDR481C,phosphate metabolism,vacuolar alkaline phosphatase
+YDR488C,unknown,unknown
+YDR493W,unknown,unknown
+YDR501W,unknown,unknown
+YDR503C,phospholipid metabolism,lipid phosphate phosphatase
+YDR507C,cell cycle (growth inhibitor),protein kinase
+YDR528W,unknown,unknown
+YDR545W,unknown,similar to subtelomerically-encoded proteins
+YEL017W,unknown,unknown
+YEL025C,unknown,unknown
+YEL032W,DNA replication,MCM initiator complex
+YEL040W,unknown,unknown
+YEL042W,Golgi organization,Golgi membrane guanosine diphosphatase
+YEL047C,unknown,putative fumarate reductase
+YEL060C,protein degradation,vacuolar protease B
+YEL061C,mitosis; spindle maintenance,kinesin related protein
+YEL064C,unknown,similar to members of the major facilitator
+YEL065W,unknown,similar to hexose transporters; member of
+YEL068C,unknown,unknown
+YEL075C,unknown,similar to other subtelomerically-encoded proteins
+YEL076C,unknown,similar to other subtelomerically-encoded proteins
+YEL076C-A,unknown,unknown
+YEL077C,,
+YER001W,protein glycosylation,alpha-1:3-mannosyltransferase
+YER003C,mannose metabolism,mannose-6-phosphate isomerase
+YER016W,cytoskeleton,microtubule binding protein
+YER018C,cytoskeleton,spindle pole body component
+YER019W,unknown,similar to mammalian neutral
+YER032W,mRNA 3'-end processing,unknown
+YER042W,oxidative stress response,peptide-methionine sulfoxide reductase
+YER070W,DNA replication,ribonucleotide reductase
+YER091C,methionine biosynthesis,homocysteine methyltransferase
+YER095W,DNA repair and recombination,recombinase
+YER111C,cell cycle,transcription factor
+YER118C,signaling; high osmolarity pathway,transmembrane osmosensor
+YER124C,unknown,unknown
+YER145C,transport,iron permease
+YER149C,mating,unknown
+YER150W,unknown,similar to Sed1p
+YER152C,unknown,unknown
+YER170W,purine metabolism,adenylate kinase
+YER189W,unknown,similar to subtelomerically-encoded proteins
+YER190W,unknown,similar to other subtelomerically-encoded proteins
+YFL006W,unknown,unknown
+YFL008W,mitosis; chromosome condensation and segregation,unknown
+YFL011W,transport,hexose permease
+YFL026W,mating,alpha-factor receptor
+YFL037W,cytoskeleton,beta-tubulin
+YFL044C,unknown,unknown
+YFL060C,unknown,unknown; induced in stationary phase
+YFL064C,unknown,similar to other subtelomerically-encoded proteins
+YFL065C,unknown,similar to other subtelomerically-encoded proteins
+YFL066C,unknown,similar to other subtelomerically-encoded proteins
+YFL067W,unknown,similar to periodic clock protein
+YFR002W,nuclear protein targeting,nuclear pore protein
+YFR015C,glycogen metabolism,glycogen synthase
+YFR027W,mitosis; sister chromatid cohesion (putative),unknown
+YFR030W,sulfate assimilation,sulfite reductase subunit
+YFR039C,unknown,unknown
+YGL008C,H+ homeostasis,plasma membrane H+-ATPase
+YGL021W,DNA repair (putative),DNA damage-responsive protein
+YGL027C,cell wall biogenesis,beta-1:6-glucan assembly protein
+YGL028C,unknown,unknown
+YGL032C,mating,a-agglutinin binding subunit
+YGL037C,unknown,unknown
+YGL038C,protein glycosylation,membrane-bound mannosyltransferase
+YGL055W,unknown,unknown
+YGL060W,unknown,unknown
+YGL061C,unknown,unknown
+YGL089C,mating,alpha factor
+YGL090W,DNA replication (putative),interacts with DNA ligase
+YGL093W,cytoskeleton,spindle pole body component
+YGL101W,unknown,unknown
+YGL116W,mitosis,activator of the anaphase promoting complex
+YGL125W,methionine metabolism,methylenetetrahydrofolate reductase; putative
+YGL162W,transport,hypoxic gene family (sterol uptake)
+YGL163C,DNA repair,DNA-dependent ATPase
+YGL184C,unknown,similar to cystathionine beta-lyase
+YGL185C,unknown,similar to D-2-hydroxyacid dehydrogenase
+YGL195W,protein synthesis,translational activator of GCN4
+YGL200C,secretion,vesicle coat component
+YGL201C,DNA replication,MCM initiator complex
+YGL207W,chromatin structure,non-histone protein
+YGL209W,glucose repression,transcriptional repressor
+YGL212W,vacuole biogenesis,unknown; regulator
+YGL216W,mitosis,kinesin related protein
+YGL225W,protein glycosylation,
+YGL255W,transport,high-affinity zinc transporter
+YGR014W,bud emergence,unknown
+YGR035C,unknown,unknown
+YGR041W,bud site selection; bipolar,unknown
+YGR042W,unknown,unknown
+YGR044C,meiosis,transcription factor
+YGR055W,transport,methionine permease
+YGR065C,unknown,allantoate permease family
+YGR086C,unknown,unknown
+YGR092W,cell cycle,late mitosis; protein kinase
+YGR099W,telomere length regulation,telomere binding protein
+YGR108W,cell cycle,G2/M cyclin
+YGR109C,cell cycle,B-type cyclin; S phase
+YGR113W,unknown,unknown; interacts with Duo1p and Mps1p
+YGR124W,asparagine biosynthesis,asparagine synthetase
+YGR138C,unknown,major facilitator superfamily
+YGR140W,mitosis,kinetochore protein complex CBF3; 110 KD subunit
+YGR143W,cell wall biogenesis,(1->6)-beta-glucan synthase subunit
+YGR146C,unknown,unknown
+YGR151C,unknown,unknown
+YGR152C,bud site selection,GTP-binding protein; ras superfamily
+YGR153W,unknown,unknown
+YGR176W,unknown,unknown
+YGR177C,acetate ester biosynthesis,alcohol acetyltransferase
+YGR188C,cell cycle; checkpoint,protein kinase
+YGR189C,unknown,unknown
+YGR219W,unknown,unknown
+YGR221C,unknown,unknown
+YGR230W,unknown,similar to Spo12p
+YGR234W,oxidative stress response (putative),flavohemoglobin
+YGR238C,unknown,similar to Kel1p and Kel3p
+YGR240C,glycolysis,phosphofructokinase
+YGR259C,unknown,unknown
+YGR260W,unknown,similar to Dal5p
+YGR276C,DNA replication (putative),ribonuclease H
+YGR279C,unknown,unknown
+YGR284C,unknown,similar to mouse Surf-4 protein PIR:A34727
+YGR296W,unknown,similar to other subtelomerically-encoded proteins
+YHL026C,unknown,unknown
+YHL028W,cell wall integrity and stress response,unknown
+YHL040C,unknown,similar to subtelomerically-encoded proteins
+YHL049C,unknown,similar to other subtelomerically-encoded proteins
+YHL050C,unknown,similar to other subtelomerically-encoded proteins
+YHR005C,signaling; pheromone pathway,alpha subunit of G protein coupled to mating factor
+YHR006W,tRNA splicing,unknown
+YHR022C,unknown,similar to N-terminal region of ras-related
+YHR023W,cell wall biosynthesis,myosin heavy chain
+YHR029C,unknown,similar to thymidylate synthase in the N-terminal
+YHR030C,signaling; PKC1 pathway,MAP kinase (mitogen-activated protein kinase)
+YHR061C,bud emergence,binds Cdc42p
+YHR067W,unknown,unknown
+YHR086W,RNA splicing; mitochondrial,RNA binding protein
+YHR092C,transport,hexose permease
+YHR094C,transport,hexose permease
+YHR098C,unknown,unknown; binds Sed3p and Sec23p
+YHR106W,pyrimidine biosynthesis,thioredoxin reductase
+YHR108W,unknown,unknown
+YHR110W,membrane trafficking; secretion (putative),unknown
+YHR113W,unknown,similar to vacuolar aminopeptidase Lap4p/Ape1p
+YHR123W,phospholipid metabolism,sn-1;2-diacylglycerol ethanolamine- and cholinephosphotranferase
+YHR126C,unknown,similar to members of the Pir1p/Hsp150p/Pir3p
+YHR127W,unknown,suppresses SEC4 dominant negative mutant
+YHR135C,unknown,protein kinase
+YHR137W,aromatic amino acod metabolism,aromatic amino acid aminotransferase II
+YHR143W,unknown,unknown
+YHR146W,unknown,similar to pheromone adaptation protein Mdg1p
+YHR149C,unknown,unknown
+YHR151C,unknown,unknown
+YHR152W,meiosis,unknown
+YHR153C,meiosis; spore formation,unknown
+YHR154W,silencing,unknown
+YHR159W,unknown,unknown
+YHR172W,cytoskeleton,spindle pole body component
+YHR173C,unknown,unknown
+YHR178W,transcription,unknown; binds Sin3p
+YHR205W,signaling,protein kinase
+YHR208W,branched chain amino acid degradation,transaminase
+YHR215W,phosphate metabolism,secreted acid phosphatase
+YHR218W,unknown,similar to other subtelomerically-encoded proteins
+YHR219W,unknown,similar to other subtelomerically-encoded proteins
+YIL009W,fatty acid metabolism,acyl CoA synthase
+YIL011W,unknown,similar to Yil176p; Yir041p and other members of
+YIL025C,unknown,unknown
+YIL026C,unknown,colony morphology
+YIL050W,cell cycle,cyclin
+YIL056W,unknown,unknown
+YIL066C,DNA repair,repair-induced ribonucleotide reductase
+YIL072W,meiosis; synapsis,DNA binding protein
+YIL074C,unknown,putative alpha-ketoisocaproate reductase
+YIL076W,secretion,vesicle coat component
+YIL094C,lysine biosynthesis,homo-isocitrate dehydrogenase
+YIL104C,unknown,unknown
+YIL106W,mitosis,unknown; binds Mps1p and Dbf2p
+YIL114C,mitochondrial transport,porin; anion channel
+YIL117C,unknown,unknown
+YIL119C,signaling; Ras pathway,negative regulator of ras-cAMP pathway
+YIL121W,unknown,major facilitator superfamily
+YIL122W,unknown,unknown
+YIL123W,cell cycle,unknown
+YIL129C,unknown,unknown
+YIL131C,unknown,similar to Drosophila fork head protein
+YIL132C,unknown,unknown
+YIL135C,unknown,unknown
+YIL138C,cytoskeleton,tropomyosin
+YIL140W,bud site selection; axial,plasma membrane protein
+YIL141W,unknown,unknown
+YIL144W,unknown,unknown
+YIL158W,unknown,similar to Ykr100p
+YIL162W,sucrose utilization,invertase
+YIL167W,gluconeogenesis,serine dehydratase
+YIL168W,gluconeogenesis,serine dehydratase
+YIL177C,unknown,similar to subtelomerically-encoded proteins
+YIR010W,unknown,unknown
+YIR017C,sulfur amino acid metbolism,transcriptional activator
+YIR036C,unknown,similar to proteins of the short-chain alcohol
+YJL015C,unknown,unknown
+YJL018W,unknown,unknown
+YJL019W,unknown,unknown
+YJL044C,secretion,GTPase-activating protein for Ypt6
+YJL051W,unknown,unknown
+YJL060W,unknown,similar to kynurenine aminotransferase
+YJL067W,unknown,unknown
+YJL072C,unknown,unknown
+YJL073W,mating; nuclear fusion,DnaJ-like protein
+YJL074C,chromatin structure,cohesin
+YJL078C,unknown,similar to plant PR-pathogen related proteins
+YJL079C,unknown,similar to plant PR-pathogen related proteins
+YJL091C,unknown,similar to Can1p
+YJL092W,meiosis,DNA helicase
+YJL099W,cell wall biogenesis,chitin biosynthesis
+YJL115W,transcription,anti-silencing protein
+YJL118W,unknown,unknown
+YJL119C,unknown,unknown
+YJL134W,sphingolipid metabolism,sphingoid base-phosphate phosphatase
+YJL137C,glycogen metabolism,glycogen synthesis initiator
+YJL157C,cell cycle,Cdc28p kinase inhibitor
+YJL158C,unknown,unknown
+YJL159W,heat shock response,secreted glycoprotein of HSP family
+YJL173C,DNA replication,replication factor A; 13 kD subunit
+YJL181W,unknown,unknown
+YJL187C,cell cycle,negative regulator of Cdc28p
+YJL194W,DNA replication,pre-initiation complex formation
+YJL195C,unknown,unknown
+YJL196C,fatty acid metabolism,fatty acid elongation protein
+YJL201W,cell wall biogenesis,unknown
+YJL217W,unknown,unknown
+YJL225C,unknown,similar to other subtelomerically-encoded proteins
+YJR001W,unknown,major facilitator superfamily
+YJR003C,unknown,similar to human collagen alpha 3 (VI) chain
+YJR004C,mating,alpha-agglutinin
+YJR006W,DNA replication,polymerase delta 55 KD subunit
+YJR010W,methionine biosynthesis,sulfate adenylyltransferase
+YJR030C,unknown,unknown
+YJR043C,DNA replication,polymerase delta 55 kD subunit
+YJR048W,oxidative phosphorylation,cytochrome-c isoform 1
+YJR054W,unknown,unknown
+YJR092W,bud site selection; axial,unknown
+YJR110W,unknown,unknown
+YJR137C,cell wall biogenesis,unknown
+YJR148W,branched chain amino acid biosynthesis,transaminase
+YJR154W,unknown,unknown
+YJR155W,unknown,hypothetical aryl-alcohol dehydrogenase
+YKL001C,sulfate assimilation,adenylylsulfate kinase
+YKL004W,sphingolipid metabolism,phosphatidylinositol:ceramide phosphoinositol transferase
+YKL008C,unknown,similar to Lag1p; has 6 potential transmembrane
+YKL035W,pyrimidine metabolism,UGP1; UDP-glucose pyrophosphorylase
+YKL042W,cytoskeleton,spindle pole body component
+YKL043W,pseudohyphal growth,transcription factor
+YKL044W,unknown,unknown
+YKL045W,DNA replication,polymerase alpha 58 kD subunit (DNA primase)
+YKL048C,pseudohyphal growth,protein kinase
+YKL052C,unknown,unknown
+YKL065C,unknown,ER 25 kDa transmembrane protein
+YKL066W,unknown,unknown
+YKL067W,nucleotide metabolism,nucleoside diphosphate kinase
+YKL069W,unknown,unknown
+YKL089W,mitosis,centromere protein
+YKL096W,cell wall protein,beta-1:6-glucan acceptor
+YKL101W,cell cycle,negative regulator of swe1 kinase
+YKL103C,protein degradation,vacuolar aminopeptidase ysc1
+YKL104C,cell wall biogenesis,chitin biosynthesis
+YKL108W,DNA replication,unknown; interacts with Dpb11p
+YKL113C,DNA repair,ssDNA endonuclease
+YKL116C,unknown,putative protein kinase
+YKL127W,glycolysis,phosphoglucomutase
+YKL130C,cell polarity,asymmetric HO expression
+YKL151C,unknown,unknown
+YKL163W,unknown,similar to members of the Pir1p/Hsp150p/Pir3p
+YKL164C,unknown,Pir1p/Hsp150p/Pir3p family
+YKL165C,sporulation,morphogenesis checkpoint
+YKL172W,unknown,unknown; EBNA1-binding protein homolog
+YKL177W,unknown,unknown
+YKL178C,mating,a-factor receptor
+YKL182W,fatty acid metabolism,fatty-acyl-CoA synthase; beta subunit
+YKL183W,unknown,unknown
+YKL185W,mating type switching,transcription factor
+YKL209C,mating,a-factor exporter (ABC superfamily)
+YKR010C,DNA replication (putative),interacts with DNA
+YKR012C,unknown,unknown
+YKR013W,unknown,similar to plant PR-pathogen related proteins
+YKR021W,unknown,unknown
+YKR037C,cytoskeleton,spindle pole body component
+YKR039W,transport,general amino acid permease
+YKR041W,unknown,unknown
+YKR042W,aging,unknown
+YKR046C,unknown,unknown
+YKR069W,methionine biosynthesis,siroheme synthase
+YKR077W,unknown,unknown
+YKR079C,unknown,unknown
+YKR090W,unknown,unknown
+YKR091W,unknown,unknown; suppressor of Rad53 lethality
+YKR103W,unknown,ATP-binding cassette (ABC) superfamily
+YLL002W,diepoxybutane and mitomycin C resistance,unknown
+YLL012W,unknown,similar to human triacylglycerol lipase
+YLL022C,chromatin structure,interacts with histone acetyltransferase
+YLL028W,unknown,major facilitator superfamily
+YLL032C,unknown,unknown
+YLL061W,unknown,similar to Gap1p and other amino acid permeases
+YLL062C,unknown,unknown
+YLL066C,unknown,similar to other subtelomerically-encoded proteins
+YLL067C,unknown,similar to other subtelomerically-encoded proteins
+YLR013W,unknown,unknown
+YLR032W,DNA repair,DNA helicase
+YLR034C,unknown,unknown
+YLR040C,unknown,unknown
+YLR041W,unknown,unknown
+YLR045C,cytoskeleton,spindle pole body component
+YLR049C,unknown,unknown
+YLR050C,unknown,similar to C-terminal region of human MAC30
+YLR056W,sterol metabolism,C-5 sterol desaturase
+YLR057W,unknown,unknown
+YLR058C,one-carbon interconversion,serine hydroxymethyltransferase
+YLR079W,cell cycle,Cdc28p-Clb5 protein kinase inhibitor
+YLR084C,unknown,unknown
+YLR095C,unknown,unknown
+YLR098C,ser/thr metabolism,CHA1 activator
+YLR099C,unknown,unknown
+YLR100W,unknown,unknown
+YLR103C,DNA replication,pre-replicative complex subunit (putative)
+YLR121C,protein processing,GPI-anchored aspartic protease
+YLR131C,transcription,CUP1 regulator
+YLR135W,unknown,unknown
+YLR142W,glutamate biosynthesis,proline oxidase
+YLR151C,unknown,unknown
+YLR154C,unknown,unknown
+YLR169W,unknown,unknown
+YLR180W,methionine metabolism,S-adenosylmethionine synthetase
+YLR183C,unknown,unknown
+YLR190W,unknown,unknown
+YLR194C,unknown,unknown
+YLR209C,unknown,similar to human purine nucleoside phosphorylase
+YLR210W,cell cycle,G2/M cyclin
+YLR212C,cytoskeleton,gamma-tubulin
+YLR214W,iron homeostasis,ferric (and cupric) reductase
+YLR225C,unknown,unknown
+YLR231C,unknown,similar to rat kynureninase (PIR:PS0370)
+YLR233C,telomere length regulation,putative end-binding protein
+YLR234W,DNA replication,DNA topoisomerase III
+YLR235C,unknown,unknown
+YLR236C,unknown,unknown
+YLR254C,unknown,unknown
+YLR273C,glucose repression,(putative) Glc7p regulatory subunit
+YLR274W,DNA replication,MCM initiator complex
+YLR286C,cell wall biogenesis,endochitinase
+YLR288C,DNA repair; DNA damage checkpoint,activates exonuclease
+YLR297W,unknown,unknown
+YLR300W,cell wall biogenesis,exo-beta-1:3-glucanase
+YLR302C,unknown,unknown
+YLR303W,methionine biosynthesis,O-acetylhomoserine sulfhydrylase
+YLR313C,bud site selection; bipolar,interacts with MAPKKs
+YLR326W,unknown,unknown
+YLR342W,cell wall biogenesis,1:3-beta-D-glucan synthase subunit
+YLR343W,unknown,similar to Gas1p
+YLR347C,nuclear protein targeting,beta-karyopherin
+YLR353W,bud site selection; bipolar,unknown
+YLR372W,fatty acid metabolism,conversion of 24-carbon to 26-carbon fatty acids
+YLR373C,unknown,similar to Von Willebrand factor
+YLR380W,unknown,unknown
+YLR383W,DNA repair; recombination,unknown
+YLR413W,unknown,unknown
+YLR437C,unknown,unknown
+YLR438W,arginine metabolism,ornithine aminotransferase
+YLR452C,mating,negative regulator of Gpa1
+YLR455W,unknown,unknown
+YLR457C,unknown,Nap1p-binding protein
+YLR458W,unknown,unknown
+YLR462W,unknown,unknown
+YLR463C,unknown,similar to other subtelomerically-coded proteins
+YLR464W,unknown,similar to other subtelomerically-coded proteins
+YLR465C,unknown,unknown
+YLR466W,unknown,similar to other subtelomerically-coded proteins
+YLR467W,unknown,similar to other subtelomerically-encoded proteins
+YML012W,secretion,vesicle coat component
+YML020W,unknown,unknown
+YML021C,DNA repair,uracil DNA glycosylase
+YML027W,unknown,binds leu-tRNA gene
+YML033W,unknown,unknown
+YML034W,unknown,unknown
+YML035C-A,unknown,unknown
+YML050W,unknown,similar to potato sucrose cleavage protein
+YML052W,endocytosis (putative),suppresses rvs167 mutation
+YML058W,unknown,unknown
+YML060W,DNA repair,8-oxoguanine DNA glycosylase
+YML061C,DNA repair; mitochondrial,DNA helicase
+YML064C,cell cycle,GTP-binding protein; RAS superfamily
+YML065W,DNA replication,origin recognition complex 104 kD subunit
+YML066C,unknown,unknown
+YML072C,unknown,unknown
+YML100W,unknown,unknown
+YML102W,chromatin structure,chromatin assembly factor I subunit
+YML109W,cell cycle,Zds1 homolog
+YML110C,ubiquinone biosynthesis,methyltransferase
+YML116W,aminotriazole resistance,transporter (putative)
+YML117W,unknown,unknown
+YML119W,unknown,unknown
+YML120C,oxidative phosphorylation,NADH-ubiquinone-6 oxidoreductase
+YML123C,transport,inorganic phosphate permease
+YML125C,unknown,similar to NADH-cytochrome b5 reductase
+YML133C,unknown,similar to other subtelomerically-encoded proteins
+YMR001C,cell cycle,G2/M protein kinase
+YMR002W,unknown,unknown
+YMR003W,unknown,unknown
+YMR011W,transport,hexose permease
+YMR015C,sterol metabolism,C-22 sterol desaturase
+YMR031C,unknown,unknown
+YMR032W,cytokinesis,unknown
+YMR048W,unknown,unknown
+YMR055C,cell cycle; checkpoint,unknown
+YMR058W,transport,cell surface ferroxidase
+YMR076C,mitosis; sister chromatid cohesion,unknown
+YMR078C,mitosis; chromosome transmission,unknown
+YMR144W,unknown,unknown
+YMR145C,unknown,similar to rotenone-insensitive NADH-ubiquinone
+YMR163C,unknown,unknown
+YMR179W,transcription,transcriptional regulator
+YMR183C,secretion,post-Golgi t-SNARE
+YMR189W,amino acid metabolism,glycine decarboxylase P subunit
+YMR198W,cytoskeleton,spindle pole body associated protein
+YMR199W,cell cycle,G1/S cyclin
+YMR202W,sterol metabolism,C-8 sterol isomerase
+YMR215W,unknown,similar to Gas1p
+YMR238W,pseudohyphal growth,unknown
+YMR246W,fatty acid metabolism,long-chain-fatty-acid--CoA ligase
+YMR253C,unknown,major facilitator superfamily
+YMR254C,unknown,unknown
+YMR278W,unknown,similar to phosphomannomutase
+YMR295C,unknown,unknown
+YMR305C,unknown,similar to Bgl2p and other glucans (GB:Z49212)
+YMR307W,unknown,cell surface glycoprotein
+YNL003C,mitochondrial protein targeting,mitochondrial carrier family
+YNL015W,unknown,protease inhibitor
+YNL030W,chromatin structure,histone H4
+YNL031C,chromatin structure,histone H3
+YNL037C,TCA cycle,isocitrate dehydrogenase
+YNL043C,unknown,unknown
+YNL046W,unknown,unknown
+YNL056W,unknown,unknown
+YNL057W,unknown,unknown
+YNL058C,unknown,unknown
+YNL072W,DNA replication (putative),ribonuclease H
+YNL078W,unknown,unknown
+YNL082W,DNA repair,MutL homolog; mismatch repair
+YNL102W,DNA replication,polymerase alpha 180 kD subunit
+YNL111C,lipid metabolism,cytochrome b5
+YNL126W,cytoskeleton,spindle pole body component
+YNL134C,unknown,similar to C. carbonum toxD gene
+YNL145W,mating,a-factor precursor
+YNL160W,diauxic shift,unknown; response to nutrient limitation
+YNL165W,unknown,unknown
+YNL166C,unknown,unknown
+YNL169C,phospholipid metabolism,phosphatidylserine decarboxylase
+YNL171C,unknown,unknown
+YNL172W,mitosis,anaphase-promoting complex subunit
+YNL173C,signaling; pheromone pathway,unknown
+YNL176C,unknown,unknown
+YNL181W,unknown,unknown
+YNL192W,cytokinesis,chitin synthase
+YNL197C,cell size,unknown
+YNL208W,unknown,unknown
+YNL216W,transcription,transcriptional repressor and activator
+YNL225C,cytoskeleton,spindle pole body component
+YNL231C,drug resistance,unknown
+YNL233W,cytokinesis,may link chitin synthase to septins
+YNL262W,DNA replication,polymerase epsilon catalytic subunit
+YNL263C,unknown,interacts with Yip1p; similar to NADH dehydrogenases
+YNL273W,unknown,topoisomerase I interacting factor
+YNL276C,unknown,unknown
+YNL283C,cell wall biogenesis,alpha-1:4-glucan-glucosidase
+YNL289W,cell cycle,G1/S cyclin
+YNL300W,unknown,similar to Mid2p
+YNL304W,unknown,similar to Ypt1p and many other ras-like
+YNL309W,unknown,binds Sin3p
+YNL312W,DNA repair,replication factor A 36 kD subunit
+YNL326C,unknown,similar to Akr1p and Ydr126p
+YNL327W,cell cycle,unknown
+YNL328C,protein folding,mitochondrial chaperonin
+YNL339C,unknown,unknown
+YNR009W,unknown,unknown
+YNR044W,mating,a-agglutinin anchor subunit
+YNR050C,lysine biosynthesis,saccharopine dehydrogenase
+YNR066C,unknown,similar to Pep1p
+YNR067C,unknown,unknown
+YOL007C,cell wall biogenesis,chitin synthase 3 subunit
+YOL011W,unknown,similar to phospholipases
+YOL012C,chromatin structure,histone-related
+YOL014W,unknown,unknown
+YOL016C,signaling,calmodulin-dependent protein kinase
+YOL017W,unknown,unknown
+YOL019W,unknown,unknown
+YOL030W,unknown,similar to Gas1p
+YOL034W,unknown,unknown
+YOL058W,arginine biosynthesis,arginosuccinate synthetase
+YOL069W,cytoskeleton,spindle pole body component
+YOL070C,unknown,unknown
+YOL088C,unknown,putative protein disulfide isomerase
+YOL090W,DNA repair,MutS homolog; mismatch repair
+YOL094C,DNA replication,replication factor C; 37 kDa subunit
+YOL101C,unknown,unknown
+YOL112W,unknown,suppresses bud emergence defect
+YOL114C,unknown,similar to human DS-1 protein
+YOL119C,unknown,similar to mammalian monocarboxylate
+YOL132W,unknown,similar to glycophospholipid-anchored surface glycoprotein GAS1
+YOL150C,unknown,unknown
+YOL158C,unknown,major facilitator superfamily
+YOR018W,drug resistance,unknown
+YOR023C,unknown,unknown
+YOR025W,silencing,unknown
+YOR033C,DNA repair,exonuclease; also recombination
+YOR049C,unknown,unknown
+YOR052C,unknown,unknown
+YOR058C,mitosis,spindle midzone component
+YOR066W,unknown,unknown
+YOR073W,unknown,unknown
+YOR074C,DNA replication,thymidylate synthase
+YOR075W,secretion,ER membrane t-SNARE
+YOR083W,unknown,unknown
+YOR084W,unknown,unknown
+YOR104W,unknown,unknown
+YOR105W,unknown,unknown
+YOR114W,unknown,unknown
+YOR115C,unknown,unknown
+YOR126C,unknown,isoamyl acetate hydrolytic enzyme
+YOR127W,bud site selection,putative GTPase-activating protein (GAP) for GAP for Cdc42p or Rho1p
+YOR129C,unknown,unknown
+YOR144C,unknown,unknown
+YOR152C,unknown,unknown
+YOR153W,drug resistance,transporter
+YOR176W,heme biosynthesis,ferrochelatase (protoheme ferrolyase)
+YOR188W,polarized growth,unknown
+YOR195W,mitosis,unknown; synthetic lethal with kar3
+YOR229W,transcription,shared subunit of RNA polymerases I; II; and III
+YOR230W,meiosis,transcription factor
+YOR235W,RNA processing,U3 snRNA
+YOR242C,sporulation,unknown; similar to class II family of aminoacyl-tRNA synthetases
+YOR247W,unknown,unknown; similar to Svs1p; suppressor of Rad53 lethality
+YOR248W,unknown,unknown
+YOR250C,mRNA 3'-end processing,cleavage/polyadenylation factor CF IA component
+YOR256C,unknown,similar to secretory protein Ssp134p
+YOR258W,unknown,unknown
+YOR263C,unknown,similar to adenosine A1 receptors
+YOR264W,unknown,unknown
+YOR270C,vacuolar acidification,vacuolar H+-ATPase 95 kD subunit
+YOR273C,unknown,similar to members of major facilitator superfamily
+YOR283W,unknown,similar to phosphoglycerate mutases
+YOR298W,unknown,meiosis (putative)
+YOR307C,secretion,unknown; suppresses ypt1 null
+YOR308C,unknown,unknown
+YOR313C,sporulation,putative cell wall component
+YOR314W,unknown,unknown
+YOR315W,unknown,unknown
+YOR317W,fatty acid metabolism,long chain fatty acyl:CoA synthetase
+YOR320C,unknown,unknown
+YOR321W,protein glycosylation,dolichyl phosphate-D-mannose:protein O-D-mannosyltransferase
+YOR323C,proline biosynthesis,gamma-glutamyl phosphate reductase
+YOR324C,unknown,unknown
+YOR332W,vacuolar acidification,vacuolar H+-ATPase V1 domain 27 KD subunit
+YOR337W,transcription,Ty1 enhancer activator
+YOR342C,unknown,unknown
+YOR355W,respiration (putative),unknown; suppresses nam9-1
+YOR372C,unknown,unknown
+YOR383C,unknown,unknown
+YOR391C,unknown,unknown
+YPL014W,unknown,unknown
+YPL021W,unknown,unknown
+YPL025C,unknown,unknown
+YPL032C,unknown,unknown; styryl dye vacuolar localization
+YPL036W,H+ homeostasis,plasma membrane H+-ATPase
+YPL054W,unknown,unknown
+YPL057C,sphingolipid metabolism,suppresses cls2-2and rvs161
+YPL058C,drug resistance,transporter
+YPL061W,ethanol utilization,acetaldehyde dehydrogenase
+YPL075W,glycolysis,transcriptional activator
+YPL095C,unknown,similar to Ybr177p
+YPL111W,arginine metabolism,arginase
+YPL116W,unknown,similar to Hda1p; Rpd3p; Hos2p; and Hos1p
+YPL124W,nuclear protein targeting,spindle pole body associated protein
+YPL127C,chromatin structure,histone H1
+YPL128C,telomere length regulation,telomere TTAGGG repeat-binding factor
+YPL133C,unknown,similar to transcription factors; has Zn[2]-Cys[6]
+YPL141C,unknown,similar to Kin4p
+YPL153C,cell cycle; checkpoint,protein kinase
+YPL155C,cytoskeleton (putative),kinesin-related protein
+YPL158C,unknown,unknown
+YPL163C,vanadate resistance,unknown
+YPL187W,mating,alpha factor precursor
+YPL208W,unknown,unknown
+YPL209C,mitosis; chromosome segregation,protein kinase
+YPL221W,unknown,unknown; bypass of PAM1
+YPL232W,secretion,post-Golgi t-SNARE
+YPL241C,mitosis; chromosome segregation,unknown
+YPL242C,cytoskeleton,IQGAP homolog
+YPL250C,unknown,unknown
+YPL253C,nuclear fusion (putative),Kar3p interactor
+YPL255W,cell cycle and meiosis,unknown
+YPL256C,cell cycle,G1/S cyclin
+YPL264C,unknown,major facilitator superfamily
+YPL265W,transport,dicarboxylic amino acid permease
+YPL267W,unknown,unknown
+YPL269W,cytoskeleton,cytoplasmic microtubule orientation
+YPL274W,unknown,similar to Gap1p and other amino acid permeases
+YPL283C,unknown,similar to other subtelomerically-encoded protein
+YPR013C,unknown,similar to mouse REX1 encoded transcription factor
+YPR014C,unknown,unknown
+YPR018W,chromatin structure,chromatin assembly factor I subunit
+YPR019W,DNA replication,MCM initiator complex
+YPR034W,cytoskeleton (putative),actin-related protein
+YPR045C,unknown,similar to C. elegans protein
+YPR075C,signaling (putative),pheromone pathway
+YPR076W,unknown,unknown
+YPR106W,staurosporine resistance,protein kinase
+YPR107C,mRNA 3'-end processing,cleavage/polyadenylation specificity factor subunit
+YPR111W,cell cycle,M phase; protein kinase
+YPR119W,cell cycle,G2/M cyclin
+YPR120C,cell cycle,G1/S cyclin
+YPR128C,unknown,similar to ADP/ATP carrier proteins
+YPR135W,DNA replication,polymerase alpha binding protein
+YPR138C,transport,ammonia permease
+YPR141C,mating; nuclear fusion; mitosis,kinesin-like protein
+YPR149W,secretion; non-classical,unknown
+YPR155C,ATP synthesis,regulates Atp6p and Atp8p synthesis
+YPR156C,unknown,major facilitator superfamily
+YPR157W,unknown,unknown
+YPR159W,cell wall biogenesis,glucan synthase subunit
+YPR160W,glycogen metabolism,glycogen phosphorylase
+YPR167C,sulfate assimilation,3'-phosphoadenylylsulfate reductase
+YPR174C,unknown,similar to C. elegans nuclear lamin
+YPR175W,DNA replication,polymerase epsilon 80 kDa subunit
+YPR202W,unknown,similar to other subtelomerically-encoded proteins
+YPR203W,unknown,similar to other subtelomerically-encoded proteins

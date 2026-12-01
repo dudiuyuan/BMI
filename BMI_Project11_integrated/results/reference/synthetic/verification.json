@@ -1,0 +1,12 @@
+{
+  "result_rows": 1414,
+  "groups": {
+    "baseline": 14,
+    "sweep": 1400
+  },
+  "unique_result_keys": 1414,
+  "scores_recomputed_from_saved_predictions": true,
+  "expected_complete_sweep_rows": 1400,
+  "complete_sweep": true,
+  "timing_note": "Cache hits reference original measured compute times, never fake zero timings. Repeated inputs are not independent repeats."
+}

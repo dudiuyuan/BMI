@@ -1,7 +1,7 @@
 ﻿basis,method,cluster,term,term_name,GO_aspect,N,K,n,a,b,c,d,phi,fold,p_phi,p_enrichment,hit_genes,Functions,q_phi,q_enrichment,significant_enrichment
 Process_fine,standard,2,cell cycle,cell cycle,,398,27,45,2,43,25,328,-0.033216324644910686,0.6551440329218107,0.7542716404248015,0.835808798641416,YAL040C;YPR111W,YAL040C:G1/S cyclin;YPR111W:M phase; protein kinase,1.0,1.0,False
 Process_fine,standard,2,cell wall biogenesis,cell wall biogenesis,,398,15,45,2,43,13,340,0.012666211751849142,1.1792592592592595,0.6819583541372066,0.5222307719927816,YBL061C;YPR159W,YBL061C:chitin synthase regulator;YPR159W:glucan synthase subunit,1.0,1.0,False
-Process_fine,standard,2,chromatin structure,chromatin structure,,398,16,45,0,45,16,337,-0.07307136396761027,0.0,0.23491551276723344,1.0,,,0.9560515054480431,1.0,False
+Process_fine,standard,2,chromatin structure,chromatin structure,,398,16,45,0,45,16,337,-0.07307136396761027,0.0,0.23491551276723344,1.0,,,0.9788146365301392,1.0,False
 Process_fine,standard,2,cytoskeleton,cytoskeleton,,398,19,45,2,43,17,336,-0.005516479347329502,0.9309941520467837,1.0,0.6565669803815668,YGL093W;YOL069W,YGL093W:spindle pole body component;YOL069W:spindle pole body component,1.0,1.0,False
 Process_fine,standard,2,dna repair,dna repair,,398,14,45,2,43,12,341,0.017963247282132652,1.2634920634920634,0.6647466885963964,0.48381633006111835,YML060W;YOR033C,YML060W:8-oxoguanine DNA glycosylase;YOR033C:exonuclease; also recombination,1.0,1.0,False
 Process_fine,standard,2,dna replication,dna replication,,398,31,45,2,43,29,324,-0.04455734795046639,0.5706093189964158,0.5567808950576734,0.8898378072864606,YBL035C;YGR276C,"YBL035C:DNA polymerase alpha, 70 kD subunit;YGR276C:ribonuclease H",1.0,1.0,False

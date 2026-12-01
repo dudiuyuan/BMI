@@ -1,6 +1,9 @@
 from math import fsum, sqrt
 
-from dtw import get_args, run
+if __package__:
+    from .dtw import get_args, run
+else:
+    from dtw import get_args, run
 
 
 def euclidean_distance(x, y, times):

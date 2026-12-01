@@ -12,7 +12,7 @@ These selected cases are post hoc interpretation and quality diagnostics, not an
 
 ## 2. Data and computational definitions
 
-GSE3635 uses the archived 6214-gene matrix with 13 points every 10 min from 0 to 120 min. Frozen assignments are in go_enrichment_20261124/clustering/standard: K=5, seed=42, n_init=5. Rank each nonmedoid by saved DTW distance to its cluster medoid; break distance ties by ORF. The medoid is rank 0. Neither GO nor literature changed assignments, and no seed was selected to improve biological interpretation.
+GSE3635 uses the archived 6214-gene matrix with 13 points every 10 min from 0 to 120 min. [Frozen standard-DTW assignments](../biological_validation_20261127/go_enrichment_20261124/clustering/standard/assignments.csv) use K=5, seed=42 and n_init=5. Rank each nonmedoid by saved DTW distance to its cluster medoid, breaking distance ties by ORF. The medoid is rank 0. Neither GO nor literature changed assignments, and no seed was selected to improve biological interpretation.
 
 Standard DTW constrains both endpoints and returns the square root of accumulated squared expression differences. Input is mean-centered per gene, retaining amplitude differences. Thus nearest DTW neighbors need not have the highest Pearson correlation or share a function. Exact distances, ORFs, ranks, Pearson values and observed-point counts are in tables/top3_nearest.csv and all_gene_distance_ranks.csv.
 

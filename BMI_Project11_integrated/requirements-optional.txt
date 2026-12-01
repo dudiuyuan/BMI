@@ -1,4 +1,6 @@
-# Optional packages for figures and Process enrichment.
+# Optional packages for figures and biological validation.
 Pillow
 matplotlib
 scipy
+numpy
+numba

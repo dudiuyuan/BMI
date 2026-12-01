@@ -6,7 +6,7 @@ import numpy as np
 from fast_cluster import fit
 
 HERE=Path(__file__).resolve().parent
-OLD=HERE.parent/'go_enrichment_20261124'
+OLD=HERE/'go_enrichment_20261124'
 METHODS=['standard','time','time-dynamics','diagonal-time-dynamics','diagonal-time','euclidean','pearson']
 SEEDS=list(range(42,62))
 

@@ -2,7 +2,7 @@
 
 import argparse
 
-from benchmarks import benchmark, biological_validation, real_clustering
+from benchmarks import benchmark, real_clustering
 
 
 def main():
@@ -16,8 +16,7 @@ def main():
     real = commands.add_parser("real", help="Cluster the cleaned GSE3635 expression matrix.")
     real_clustering.add_arguments(real)
 
-    biological = commands.add_parser("biological", help="Validate saved GSE3635 clusters.")
-    biological_validation.add_arguments(biological)
+    commands.add_parser("biological", help="Run four-method biological validation on GSE3635.")
     args = parser.parse_args()
 
     try:
@@ -25,7 +24,9 @@ def main():
             real_clustering.run(args)
             return
         if args.experiment == "biological":
-            biological_validation.run(args)
+            from benchmarks import validation
+
+            validation.run()
             return
 
         if args.plots:

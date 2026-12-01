@@ -9,7 +9,7 @@ from collections import defaultdict
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 from sklearn.metrics import adjusted_rand_score
-OLD=ROOT.parent/'go_enrichment_20261124'
+OLD=ROOT.parent/'biological_validation_20261127'/'go_enrichment_20261124'
 TEAM=ROOT.parent.parent
 
 

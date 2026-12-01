@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "original_four_scripts_unchanged": true,
+  "byte_identical_saved_tables": 157,
+  "pixel_identical_PNG_figures": 24,
+  "narrative_reports_generated": 0,
+  "checks_in_merged_script": false,
+  "independent_test": {
+    "status": "passed",
+    "all_contingency_and_hit_rows_checked": 10815,
+    "BH_matches_scipy": true,
+    "exact_toy_permutation_expectation": true,
+    "all_42_S_values_recomputed_by_independent_pair_loops": true,
+    "permutations_reproducible": true
+  },
+  "temporary_outputs_removed": true
+}

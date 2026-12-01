@@ -13,4 +13,4 @@ Process_fine,euclidean,1,mitosis,mitosis,,398,9,1,0,1,9,388,-0.00763398321418375
 Process_fine,euclidean,1,protein glycosylation,protein glycosylation,,398,7,1,0,1,7,390,-0.006715299517156345,0.0,1.0,1.0,,,1.0,1.0,False
 Process_fine,euclidean,1,secretion,secretion,,398,10,1,0,1,10,387,-0.008057287934357955,0.0,1.0,1.0,,,1.0,1.0,False
 Process_fine,euclidean,1,transcription,transcription,,398,12,1,0,1,12,385,-0.008849153270563827,0.0,1.0,1.0,,,1.0,1.0,False
-Process_fine,euclidean,1,transport,transport,,398,19,1,1,0,18,379,0.22415454603114746,20.947368421052634,0.04773869346733668,0.04773869346733668,YFL011W,YFL011W:hexose permease,0.522141959798995,0.6265703517587939,False
+Process_fine,euclidean,1,transport,transport,,398,19,1,1,0,18,379,0.22415454603114746,20.947368421052634,0.04773869346733668,0.04773869346733668,YFL011W,YFL011W:hexose permease,0.5508310784692694,0.6819813352476669,False

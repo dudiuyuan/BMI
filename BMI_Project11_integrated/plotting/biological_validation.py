@@ -1,14 +1,12 @@
-"""Render biological validation figures from the saved statistical tables."""
+"""Render figures from run.csv and statistical tables in output."""
 
 import csv
-import json
-import os
 from math import log10
 from pathlib import Path
 from textwrap import fill
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / 'results' / 'biological'
+RESULTS = ROOT / 'output'
 SPELLMAN_LABELS = ROOT / 'data' / 'real' / 'Biological_validation' / 'Spellman_gene_labels.csv'
 
 
@@ -144,11 +142,16 @@ def figures(tables, similarity_summary, methods, k, phase_labels):
 
 
 def main():
-    run = json.loads((RESULTS / 'run.json').read_text(encoding='utf-8'))
+    with (RESULTS / 'run.csv').open(encoding='utf-8-sig', newline='') as file:
+        run = list(csv.DictReader(file))
+    cluster_counts = {int(row['k']) for row in run}
+    if len(cluster_counts) != 1:
+        raise ValueError('run.csv must record the same cluster count for every method')
+    k = cluster_counts.pop()
     with SPELLMAN_LABELS.open(encoding='utf-8-sig', newline='') as file:
         phase_labels = sorted({row['Peak'].strip() for row in csv.DictReader(file)} - {''})
     labels = {'standard': 'Standard DTW', 'euclidean': 'Euclidean', 'pearson': 'Pearson'}
-    methods = {method: labels.get(method, record['mode']) for method, record in run['methods'].items()}
+    methods = {row['method']: labels.get(row['method'], row['mode'] or row['method']) for row in run}
 
     tables = {}
     for basis in ('Process_coarse', 'Phase', 'GO_all'):
@@ -170,8 +173,7 @@ def main():
     for row in similarity_summary:
         row['ratio_mean'] = float(row['ratio_mean'])
         row['ratio_sd'] = float(row['ratio_sd'])
-    os.environ.setdefault('MPLCONFIGDIR', str(RESULTS / '.mplconfig'))
-    figures(tables, similarity_summary, methods, run['k'], phase_labels)
+    figures(tables, similarity_summary, methods, k, phase_labels)
     print(f'Biological validation figures: {RESULTS / "figures"}')
 
 

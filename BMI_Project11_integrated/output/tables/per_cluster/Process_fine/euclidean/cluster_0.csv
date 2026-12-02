@@ -1,0 +1,16 @@
+﻿basis,method,cluster,term,term_name,GO_aspect,N,K,n,a,b,c,d,phi,fold,p_phi,p_enrichment,hit_genes,Functions,q_phi,q_enrichment,significant_enrichment
+Process_fine,euclidean,0,cell cycle,cell cycle,,398,27,35,3,32,24,339,0.022072075626501278,1.2634920634920634,0.7206165716104906,0.4307812639516326,YAL040C;YDL127W;YGR092W,YAL040C:G1/S cyclin;YDL127W:G1/S cyclin;YGR092W:late mitosis; protein kinase,1.0,1.0,False
+Process_fine,euclidean,0,cell wall biogenesis,cell wall biogenesis,,398,15,35,1,34,14,349,-0.014865220984317942,0.7580952380952382,1.0,0.755084345759902,YLR286C,YLR286C:endochitinase,1.0,1.0,False
+Process_fine,euclidean,0,chromatin structure,chromatin structure,,398,16,35,0,35,16,347,-0.06354904369253213,0.0,0.38024889546282337,1.0,,,1.0,1.0,False
+Process_fine,euclidean,0,cytoskeleton,cytoskeleton,,398,19,35,0,35,19,344,-0.06952450495014,0.0,0.39462595721269333,1.0,,,1.0,1.0,False
+Process_fine,euclidean,0,dna repair,dna repair,,398,14,35,1,34,13,350,-0.011131940147726227,0.8122448979591836,1.0,0.7305226039306658,YLR288C,YLR288C:activates exonuclease,1.0,1.0,False
+Process_fine,euclidean,0,dna replication,dna replication,,398,31,35,5,30,26,337,0.0752744109127467,1.834101382488479,0.17465431107597681,0.12348399119176104,YBL023C;YEL032W;YGL090W;YLR274W;YOL094C,"YBL023C:MCM initiator complex;YEL032W:MCM initiator complex;YGL090W:interacts with DNA ligase;YLR274W:MCM initiator complex;YOL094C:replication factor C, 37 kDa subunit",0.7762413825598969,0.9878719295340883,False
+Process_fine,euclidean,0,drug resistance,drug resistance,,398,5,35,0,35,5,358,-0.03502429777868776,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,euclidean,0,fatty acid metabolism,fatty acid metabolism,,398,6,35,0,35,6,357,-0.038416102487659844,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,euclidean,0,mating,mating,,398,16,35,5,30,11,352,0.1622770222862874,3.5535714285714284,0.008477224458614083,0.008477224458614083,YCL027W;YDR085C;YFL026W;YJR004C;YNL145W,"YCL027W:SH3 domain protein;YDR085C:cytoskeletal protein, similar to arrestins;YFL026W:alpha-factor receptor;YJR004C:alpha-agglutinin;YNL145W:a-factor precursor",0.13268699152613347,0.1453238478619557,False
+Process_fine,euclidean,0,meiosis,meiosis,,398,6,35,0,35,6,357,-0.038416102487659844,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,euclidean,0,mitosis,mitosis,,398,9,35,0,35,9,354,-0.047231002493142736,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,euclidean,0,protein glycosylation,protein glycosylation,,398,7,35,0,35,7,356,-0.04154716081215858,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,euclidean,0,secretion,secretion,,398,10,35,0,35,10,353,-0.04984996375268025,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,euclidean,0,transcription,transcription,,398,12,35,3,32,9,354,0.10089493168911069,2.842857142857143,0.0790114165102122,0.0790114165102122,YCL066W;YCR040W;YCR042C,YCL066W:silenced copy at HML; see YCR040W;YCR040W:alpha-specific gene activator;YCR042C:TFIID associated factor (TAF),0.526742776734748,0.7485292090441157,False
+Process_fine,euclidean,0,transport,transport,,398,19,35,2,33,17,346,0.013695804734538857,1.1969924812030075,0.6787432226926255,0.5120761728113562,YDL138W;YGL162W,YDL138W:glucose permease;YGL162W:hypoxic gene family (sterol uptake),1.0,1.0,False

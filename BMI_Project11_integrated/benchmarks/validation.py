@@ -1,13 +1,13 @@
 """Validate six-cluster GSE3635 partitions from four distance methods."""
 
 import csv
-import hashlib
 import json
 import random
 import re
 import time
 from collections import defaultdict, namedtuple
 from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -15,10 +15,11 @@ from numba import njit, prange
 from scipy.spatial.distance import pdist, squareform
 from scipy.stats import fisher_exact, hypergeom
 
-from algorithm import dtw, euclidean, pearson
+from algorithm import dtw
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'data' / 'real' / 'Biological_validation'
+SPELLMAN_LABELS = INPUT / 'Spellman_gene_labels.csv'
 EXPRESSION = ROOT / 'data' / 'real' / 'GSE3635' / 'centered.csv'
 RESULTS = ROOT / 'output'
 
@@ -27,6 +28,7 @@ DTW_MODES = {'standard': 'standard', 'diagonal-time': 'Diagonal & Time'}
 METHODS = ['standard', 'euclidean', 'pearson', 'diagonal-time']
 N_CLUSTERS = 6
 SEEDS = list(range(42, 62))
+GO_RELEASE = '2026_04'
 DTWParameters = namedtuple('DTWParameters', ['step_penalty', 'time_penalty'])
 compiled_dtw = njit(dtw.dtw_distance)
 
@@ -44,26 +46,16 @@ def dtw_matrix(expression, times, params):
     return distances
 
 
-def file_hash(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def prepare_distances(expression, times):
-    input_hash = file_hash(EXPRESSION)
     matrices = {}
     for method in METHODS:
         mode = DTW_MODES.get(method)
         params = asdict(dtw.Config(**dtw.MODES[mode])) if mode else {}
-        source = dtw if mode else {'euclidean': euclidean, 'pearson': pearson}[method]
-        record = dict(method=method, mode=mode, parameters=params, input_sha256=input_hash,
-                        algorithm_sha256=file_hash(Path(source.__file__)))
+        record = dict(method=method, mode=mode, parameters=params)
+        matrices[method] = record
         path = INPUT / 'distances' / method / 'distance_matrix.npy'
-        metadata = path.with_name('run.json')
-        if path.is_file() and metadata.is_file():
-            previous = json.loads(metadata.read_text(encoding='utf-8'))
-            if all(previous[key] == value for key, value in record.items()):
-                matrices[method] = previous
-                continue
+        if path.is_file():
+            continue
 
         print(f'{method}: computing GSE3635 distances', flush=True)
         if mode:
@@ -83,9 +75,7 @@ def prepare_distances(expression, times):
 
         path.parent.mkdir(parents=True, exist_ok=True)
         np.save(path, distances)
-        record['distance_sha256'] = file_hash(path)
-        dump(metadata, record)
-        matrices[method] = record
+        dump(path.with_name('run.json'), record)
     return matrices
 
 # Computation
@@ -211,31 +201,29 @@ def categories(term):
     return result
 
 def annotations(ids):
-    refroot=INPUT
-    known=set((refroot/'orf800.txt').read_text().split())
-    raw=list(csv.reader((refroot/'CellCycle98.txt').read_text(encoding='latin1').splitlines(),delimiter='\t'))
+    raw = load_csv(SPELLMAN_LABELS)
+    known = {row['ORF'].strip().upper() for row in raw}
+    if not known or '' in known or len(known) != len(raw):
+        raise ValueError(f'{SPELLMAN_LABELS.name} must contain unique, nonempty ORFs')
     ref=[];fine={};coarse={};phase={};mapping={}
-    for r in raw:
-        if len(r)<9:continue
-        gene=r[6].strip().upper();rule='ORF'
-        if not gene and r[7].strip()==r[8].strip() and r[7].strip() in known:
-            gene=r[7].strip();rule='blank ORF restored from agreeing YPD/SGD names and orf800'
-        if gene not in known:continue
-        terms={clean(t) for t in r[0].split(';')}-{'' ,'unknown'}
+    for row in raw:
+        gene = row['ORF'].strip().upper()
+        process = row['Process']
+        peak = row['Peak'].strip()
+        terms = {clean(term) for term in process.split(';')} - {'', 'unknown'}
         groups=set()
         for term in terms:
             mapped=categories(term);groups.update(mapped);mapping[term]=mapped
-        fine[gene]=terms;coarse[gene]=groups;phase[gene]={r[3].strip()} if r[3].strip() else set()
-        ref.append(dict(gene_id=gene,Process_raw=r[0],Function_raw=r[1],phase=r[3],
+        fine[gene]=terms;coarse[gene]=groups;phase[gene]={peak} if peak else set()
+        ref.append(dict(gene_id=gene,Process_raw=process,Function_raw=row['Function'],phase=peak,
              terms=';'.join(sorted(terms)),categories=';'.join(sorted(groups)),
-             putative='putative' in r[0].lower(),mapping_rule=rule,in_expression=gene in ids,
+             putative='putative' in process.lower(),mapping_rule='CSV ORF',in_expression=gene in ids,
              coarse_unmapped=bool(terms) and not groups))
     write(RESULTS/'input/spellman_annotations.csv',ref)
     maprows=[dict(term=t,categories=';'.join(mapping[t]),unmapped_other=not bool(mapping[t])) for t in sorted(mapping)]
     target=RESULTS/'input/process_mapping.csv'
     write(target,maprows)
     gofile=INPUT/'GO_long.csv'
-    gm=json.loads((gofile.parent/'manifest.json').read_text(encoding='utf-8'))
     go=defaultdict(set);bp=defaultdict(set);termnames={};aspects={}
     for r in load_csv(gofile):
         if r['GO_code'] in ['GO:0008150','GO:0003674','GO:0005575']:continue
@@ -243,13 +231,14 @@ def annotations(ids):
         if r['GO_aspect']=='biological_process':bp[r['gene_id']].add(r['GO_code'])
     bases={'Process_coarse':coarse,'Process_fine':fine,'Phase':phase,'GO_all':go}
     universes={name:sorted(g for g,tags in values.items() if tags and g in ids) for name,values in bases.items()}
-    stats=dict(original_genes=800,process_known=sum(bool(v) for v in fine.values()),
+    stats=dict(spellman_source=SPELLMAN_LABELS.name,original_genes=len(known),
+        process_known=sum(bool(v) for v in fine.values()),
         process_unknown=sum(r['Process_raw'].strip().lower()=='unknown' for r in ref),
         process_blank=sum(not r['Process_raw'].strip() for r in ref),
         fine_terms=len(mapping),coarse_categories=len(CATEGORIES),
         expression_genes=len(ids),spellman_in_expression=len(set(ids)&known),
-        universes={k:len(v) for k,v in universes.items()},GO_release=gm['uniprot_release'],
-        restored_ORFs=[r['gene_id'] for r in ref if r['mapping_rule']!='ORF'],
+        universes={k:len(v) for k,v in universes.items()},GO_release=GO_RELEASE,
+        restored_ORFs=[],
         unmapped_coarse_terms=[r['term'] for r in maprows if r['unmapped_other']],
         )
     dump(RESULTS/'annotation_summary.json',stats)
@@ -334,7 +323,11 @@ def similarity(ids,bases,universes,bp,cache_dir):
                     analytic_null_mean=baseline,ratio=score/baseline if baseline else None))
             labels=np.load(cache_dir/'seed_runs'/method/'seed_42.npz')['labels'][idx]
             actual=float(pair_score(labels,edges))
-            cache = cache_dir / 'permutations' / scenario / f'{method}.npy'
+            # Reuse permutations only for the same annotation pairs and cluster labels.
+            fingerprint = sha256(edges.tobytes())
+            fingerprint.update(labels.tobytes())
+            cache_key = fingerprint.hexdigest()[:32]
+            cache = cache_dir / 'permutations' / scenario / f'{method}-{N_PERM}-{cache_key}.npy'
             if cache.exists():
                 null = np.load(cache)
             else:
@@ -370,12 +363,8 @@ def run():
     ids, times, expression = dtw.read_matrix(EXPRESSION)
     matrices = prepare_distances(np.asarray(expression), np.asarray(times))
     summary = dict(k=N_CLUSTERS, genes=len(ids), timepoints=times, seeds=SEEDS,
-                   permutations=N_PERM, methods=matrices)
-    annotations_hashes = {name: file_hash(INPUT / name)
-                          for name in ('orf800.txt', 'CellCycle98.txt', 'GO_long.csv', 'manifest.json')}
-    cache_inputs = dict(summary, annotations=annotations_hashes)
-    cache_key = hashlib.sha256(json.dumps(cache_inputs, sort_keys=True).encode()).hexdigest()[:16]
-    cache_dir = RESULTS / 'cache' / cache_key
+                   permutations=N_PERM, methods=matrices, GO_release=GO_RELEASE)
+    cache_dir = RESULTS / 'cache'
     run_seeds(cache_dir)
     bases, universes, bp, names, aspects, _, _ = annotations(ids)
     enrichment(ids, bases, universes, names, aspects, cache_dir)

@@ -33,7 +33,7 @@ def distance_to_members(distances, candidate, members):
     return total
 
 
-def k_medoids(distances, k, seed=42, n_init=5, max_iter=100):
+def k_medoids(distances, k=6, seed=42, n_init=5, max_iter=100):
     """Return the cluster label of each gene and the medoid of each cluster.
 
     Pass a square, symmetric matrix with finite, non-negative distances

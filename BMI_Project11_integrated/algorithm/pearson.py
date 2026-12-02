@@ -1,10 +1,9 @@
 
+import argparse
 from math import fsum, sqrt
+from pathlib import Path
 
-if __package__:
-    from .dtw import get_args, run
-else:
-    from dtw import get_args, run
+from .input_matrix import run
 
 
 def is_flat(values, sum_squares):
@@ -36,8 +35,11 @@ def pearson_distance(x, y, times):
 
 
 def main():
-    args = get_args()
-    run('pearson', pearson_distance, args.input, args.output)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input', type=Path, required=True, help='CSV: gene_id,t0,t10,...')
+    parser.add_argument('--output', type=Path, required=True, help='output folder')
+    args = parser.parse_args()
+    run(pearson_distance, args.input, args.output)
 
 
 if __name__ == '__main__':

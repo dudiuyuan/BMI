@@ -17,6 +17,19 @@ def read_matrix(path):
     return gene_ids, times, values
 
 
+def write_matrix(output_path, gene_ids, distances):
+    n = len(gene_ids)
+    output_path.mkdir(parents=True, exist_ok=True)
+    with open(output_path / 'distance_matrix.csv', 'w', newline='') as file:
+        writer = csv.writer(file)
+        writer.writerow(['gene_id'] + gene_ids)
+        for i in range(n):
+            row = [gene_ids[i]]
+            for j in range(n):
+                row.append(distances[i * n + j])
+            writer.writerow(row)
+
+
 def run(distance, input_path, output_path):
     gene_ids, times, values = read_matrix(input_path)
     n = len(gene_ids)
@@ -30,13 +43,5 @@ def run(distance, input_path, output_path):
         if i % 500 == 0:
             print(f'row {i + 1}/{n}')
 
-    output_path.mkdir(parents=True, exist_ok=True)
-    with open(output_path / 'distance_matrix.csv', 'w', newline='') as file:
-        writer = csv.writer(file)
-        writer.writerow(['gene_id'] + gene_ids)
-        for i in range(n):
-            row = [gene_ids[i]]
-            for j in range(n):
-                row.append(distances[i * n + j])
-            writer.writerow(row)
+    write_matrix(output_path, gene_ids, distances)
     print('done:', output_path)

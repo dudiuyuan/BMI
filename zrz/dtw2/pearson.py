@@ -3,7 +3,7 @@ import argparse
 from math import fsum, sqrt
 from pathlib import Path
 
-from input_matrix import run
+from matrix import run
 
 
 def is_flat(values, sum_squares):

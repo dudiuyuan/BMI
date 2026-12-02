@@ -2,7 +2,7 @@ import argparse
 from math import fsum, sqrt
 from pathlib import Path
 
-from input_matrix import run
+from matrix import run
 
 
 def euclidean_distance(x, y, times):

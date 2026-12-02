@@ -1,4 +1,4 @@
-"""Render figures from run.csv and statistical tables in output."""
+"""Render figures from run.csv and statistical tables in results/biological."""
 
 import csv
 from math import log10
@@ -6,7 +6,7 @@ from pathlib import Path
 from textwrap import fill
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / 'output'
+RESULTS = ROOT / 'results' / 'biological'
 SPELLMAN_LABELS = ROOT / 'data' / 'real' / 'Biological_validation' / 'Spellman_gene_labels.csv'
 
 

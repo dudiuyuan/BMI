@@ -1,7 +1,6 @@
 """Validate six-cluster GSE3635 partitions from four distance methods."""
 
 import csv
-import random
 import re
 import time
 from collections import defaultdict, namedtuple
@@ -14,12 +13,13 @@ from scipy.spatial.distance import pdist, squareform
 from scipy.stats import fisher_exact, hypergeom
 
 from algorithm import dtw
+from algorithm.k_medoids import k_medoids
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'data' / 'real' / 'Biological_validation'
 SPELLMAN_LABELS = INPUT / 'Spellman_gene_labels.csv'
 EXPRESSION = ROOT / 'data' / 'real' / 'GSE3635' / 'centered.csv'
-RESULTS = ROOT / 'output'
+RESULTS = ROOT / 'results' / 'biological'
 
 # The two-penalty mode had the highest mean ARI on the six-class tuning task.
 DTW_MODES = {'standard': 'standard', 'diagonal-time': 'Diagonal & Time'}
@@ -79,48 +79,6 @@ def prepare_distances(expression, times):
 
 # Computation
 
-def assign(distances, medoids):
-    labels = distances[:, medoids].argmin(axis=1)
-    labels[medoids] = np.arange(len(medoids))
-    return labels
-
-
-def core(distances, starts, max_iter):
-    best_cost = np.inf
-    genes = np.arange(len(distances))
-    for initial in starts:
-        medoids = initial
-        for _ in range(max_iter):
-            labels = assign(distances, medoids)
-            updated = medoids.copy()
-            for cluster, medoid in enumerate(medoids):
-                members = np.flatnonzero(labels == cluster)
-                within_cluster = distances[np.ix_(members, members)]
-                # Sum in member order to reproduce the original cost comparisons.
-                np.add.accumulate(within_cluster, axis=1, out=within_cluster)
-                costs = within_cluster[:, -1]
-                best = costs.argmin()
-                if costs[best] < costs[members.searchsorted(medoid)]:
-                    updated[cluster] = members[best]
-            if np.array_equal(updated, medoids):
-                break
-            medoids = updated
-
-        labels = assign(distances, medoids)
-        objective = np.add.accumulate(distances[genes, medoids[labels]])[-1]
-        if objective < best_cost:
-            best_cost = objective
-            best_labels = labels
-            best_medoids = medoids
-    return best_labels, best_medoids, best_cost
-
-
-def fit(distances, k=N_CLUSTERS, seed=42, n_init=5, max_iter=100):
-    rng = random.Random(seed)
-    starts = np.array([rng.sample(range(len(distances)), k) for _ in range(n_init)])
-    return core(distances, starts, max_iter)
-
-
 def pair_score(labels, edges):
     left, right = edges.T
     shared_pairs = np.count_nonzero(labels[left] == labels[right])
@@ -139,6 +97,8 @@ def null_scores(labels, edges, n_permutations, seed):
 def load_csv(p):
     with p.open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))
 
+
+#只算还没存过的种子：中途断掉，下次运行会接着算
 def run_seeds(cache_dir):
     for method in METHODS:
         folder = cache_dir / 'seed_runs' / method
@@ -147,12 +107,16 @@ def run_seeds(cache_dir):
         if missing_seeds:
             matrix_path = RESULTS / 'distances' / method / 'distance_matrix.npy'
             distances = np.load(matrix_path)
+            distance_list = distances.tolist()    # the project k-medoids works on nested lists
             for seed in missing_seeds:
                 start = time.perf_counter()
-                labels, medoids, objective = fit(distances, seed=seed)
+                labels, medoids = k_medoids(distance_list, k=N_CLUSTERS, seed=seed, n_init=5, max_iter=100)
+                seconds = time.perf_counter() - start
+                labels, medoids = np.array(labels), np.array(medoids)
+                objective = distances[np.arange(len(labels)), medoids[labels]].sum()
                 np.savez_compressed(folder / f'seed_{seed}.npz', labels=labels, medoids=medoids,
-                                    objective=objective, seconds=time.perf_counter() - start)
-            del distances
+                                    objective=objective, seconds=seconds)
+            del distances, distance_list
         print(f'{method}: {len(SEEDS) - len(missing_seeds)} cached, {len(missing_seeds)} computed', flush=True)
 
 

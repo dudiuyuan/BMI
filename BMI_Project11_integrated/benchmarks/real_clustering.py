@@ -3,10 +3,10 @@
 import csv
 import json
 from pathlib import Path
-from time import perf_counter
 
 from algorithm import dtw, euclidean, pearson
 from algorithm.k_medoids import k_medoids
+from benchmarks.metrics import timed
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,13 +36,9 @@ def run(args):
         def distance(x, y, sample_times):
             return dtw.dtw_distance(x, y, sample_times, config)
 
-    start = perf_counter()
-    matrix = dtw.distance_matrix(expression, times, distance)
-    distance_seconds = perf_counter() - start
+    matrix, distance_seconds = timed(lambda: dtw.distance_matrix(expression, times, distance))
 
-    start = perf_counter()
-    labels, medoids = k_medoids(matrix, args.k, args.seed, args.n_init, args.max_iter)
-    clustering_seconds = perf_counter() - start
+    (labels, medoids), clustering_seconds = timed(lambda: k_medoids(matrix, args.k, args.seed, args.n_init, args.max_iter))
 
     output = args.output
     if output is None:

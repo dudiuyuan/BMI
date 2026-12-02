@@ -1,7 +1,8 @@
-"""ARI, NMI and silhouette scores for clustering.
+"""ARI, NMI and silhouette scores for clustering, and run time.
 
 ARI uses Hubert-Arabie adjustment. NMI uses arithmetic-mean entropy.
 """
+import time
 from collections import Counter
 from math import fsum, log
 
@@ -98,3 +99,11 @@ def compare_k(distances, k_values, seed=42, n_init=5, max_iter=100):
         )
         scores[k] = silhouette_score(distances, labels)
     return scores
+
+
+def timed(function):
+    """Run function() and return (its result, seconds it took)."""
+    start = time.perf_counter()
+    result = function()
+    seconds = time.perf_counter() - start
+    return result, seconds

@@ -22,7 +22,7 @@ from pathlib import Path
 
 from algorithm import dtw, euclidean, pearson
 from algorithm import k_medoids as cluster
-from benchmarks.metrics import clustering_scores
+from benchmarks.metrics import clustering_scores, timed
 from data.simulated.generate_sweep import generate_experiment_data
 
 HERE = Path(__file__).resolve().parent
@@ -136,13 +136,16 @@ def validate_matrix(matrix, ids):
         raise ValueError("Asymmetric distance matrix")
 
 
-def distance_matrix(ids, values, times, distance):
-    start = time.perf_counter()
+def pairwise_distances(ids, values, times, distance):
     matrix = [[0.0] * len(ids) for _ in ids]
     for i in range(len(ids)):
         for j in range(i + 1, len(ids)):
             matrix[i][j] = matrix[j][i] = distance(values[i], values[j], times)
-    elapsed = time.perf_counter() - start
+    return matrix
+
+
+def distance_matrix(ids, values, times, distance):
+    matrix, elapsed = timed(lambda: pairwise_distances(ids, values, times, distance))
     validate_matrix(matrix, ids)
     return matrix, elapsed
 
@@ -195,9 +198,7 @@ def get_prediction(output, matrix_meta, matrix, k, cluster_options, cluster_sha2
     if filename.exists():
         result = json.loads(filename.read_text(encoding="utf-8"))
         return result, True
-    start = time.perf_counter()
-    labels, medoids = cluster.k_medoids(matrix, k, **cluster_options)
-    elapsed = time.perf_counter() - start
+    (labels, medoids), elapsed = timed(lambda: cluster.k_medoids(matrix, k, **cluster_options))
     if len(labels) != len(matrix) or set(labels) != set(range(k)) or len(set(medoids)) != k:
         raise ValueError("Clustering returned incomplete labels or medoids")
     result = dict(measurement_id=key, labels=labels, medoids=medoids, k=k, clustering_seconds=elapsed,

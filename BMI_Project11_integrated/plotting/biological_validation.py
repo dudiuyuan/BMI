@@ -9,6 +9,7 @@ from textwrap import fill
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / 'output'
+SPELLMAN_LABELS = ROOT / 'data' / 'real' / 'Biological_validation' / 'Spellman_gene_labels.csv'
 
 
 def read_table(name):
@@ -38,7 +39,7 @@ def plot_phi(ax, rows, terms, size, star_size):
     return points
 
 
-def figures(tables, similarity_summary, methods, k):
+def figures(tables, similarity_summary, methods, k, phase_labels):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -51,6 +52,8 @@ def figures(tables, similarity_summary, methods, k):
     for basis in ('Process_coarse', 'Phase'):
         records = tables[basis]
         terms = sorted({row['term'] for row in records})
+        if basis == 'Phase':
+            terms = [phase for phase in phase_labels if phase in terms]
         by_method = {method: [row for row in records if row['method'] == method]
                      for method in methods}
         fig, axes = plt.subplots(len(methods), 1, figsize=(max(11, len(terms) * .8), 9),
@@ -142,6 +145,8 @@ def figures(tables, similarity_summary, methods, k):
 
 def main():
     run = json.loads((RESULTS / 'run.json').read_text(encoding='utf-8'))
+    with SPELLMAN_LABELS.open(encoding='utf-8-sig', newline='') as file:
+        phase_labels = sorted({row['Peak'].strip() for row in csv.DictReader(file)} - {''})
     labels = {'standard': 'Standard DTW', 'euclidean': 'Euclidean', 'pearson': 'Pearson'}
     methods = {method: labels.get(method, record['mode']) for method, record in run['methods'].items()}
 
@@ -158,12 +163,15 @@ def main():
             row['significant_enrichment'] = row['significant_enrichment'] == 'True'
         tables[basis] = rows
 
+    if {row['term'] for row in tables['Phase']}.difference(phase_labels):
+        raise ValueError('Phase statistics contain labels missing from Spellman_gene_labels.csv. Rerun validation.')
+
     similarity_summary = read_table('similarity_seed_summary')
     for row in similarity_summary:
         row['ratio_mean'] = float(row['ratio_mean'])
         row['ratio_sd'] = float(row['ratio_sd'])
     os.environ.setdefault('MPLCONFIGDIR', str(RESULTS / '.mplconfig'))
-    figures(tables, similarity_summary, methods, run['k'])
+    figures(tables, similarity_summary, methods, run['k'], phase_labels)
     print(f'Biological validation figures: {RESULTS / "figures"}')
 
 

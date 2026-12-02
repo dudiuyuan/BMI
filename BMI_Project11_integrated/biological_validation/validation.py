@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'data' / 'real' / 'Biological_validation'
 SPELLMAN_LABELS = INPUT / 'Spellman_gene_labels.csv'
 EXPRESSION = ROOT / 'data' / 'real' / 'GSE3635' / 'centered.csv'
-RESULTS = ROOT / 'output'
+RESULTS = ROOT / 'results' / 'biological'
 
 # The two-penalty mode had the highest mean ARI on the six-class tuning task.
 DTW_MODES = {'standard': 'standard', 'diagonal-time': 'Diagonal & Time'}

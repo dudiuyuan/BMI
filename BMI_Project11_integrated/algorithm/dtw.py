@@ -8,7 +8,7 @@ from .matrix import read_matrix, run
 MODES = {
     'standard': {},
     'Diagonal': {'step_penalty': 0.1},
-    'Time': {'time_penalty': 5},
+    'Time': {'time_penalty': 20},
     'Diagonal & Time': {'step_penalty': 0.05, 'time_penalty': 2},
 }
 

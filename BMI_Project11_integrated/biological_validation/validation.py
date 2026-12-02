@@ -1,12 +1,10 @@
 """Validate six-cluster GSE3635 partitions from four distance methods."""
 
 import csv
-import json
 import random
 import re
 import time
 from collections import defaultdict, namedtuple
-from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 
@@ -21,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'data' / 'real' / 'Biological_validation'
 SPELLMAN_LABELS = INPUT / 'Spellman_gene_labels.csv'
 EXPRESSION = ROOT / 'data' / 'real' / 'GSE3635' / 'centered.csv'
-RESULTS = ROOT / 'results' / 'biological'
+RESULTS = ROOT / 'output'
 
 # The two-penalty mode had the highest mean ARI on the six-class tuning task.
 DTW_MODES = {'standard': 'standard', 'diagonal-time': 'Diagonal & Time'}
@@ -50,10 +48,11 @@ def prepare_distances(expression, times):
     matrices = {}
     for method in METHODS:
         mode = DTW_MODES.get(method)
-        params = asdict(dtw.Config(**dtw.MODES[mode])) if mode else {}
-        record = dict(method=method, mode=mode, parameters=params)
+        params = vars(dtw.Config(**dtw.MODES[mode])) if mode else {}
+        record = dict(method=method, mode=mode, step_penalty=params.get('step_penalty'),
+                      time_penalty=params.get('time_penalty'))
         matrices[method] = record
-        path = INPUT / 'distances' / method / 'distance_matrix.npy'
+        path = RESULTS / 'distances' / method / 'distance_matrix.npy'
         if path.is_file():
             continue
 
@@ -75,7 +74,7 @@ def prepare_distances(expression, times):
 
         path.parent.mkdir(parents=True, exist_ok=True)
         np.save(path, distances)
-        dump(path.with_name('run.json'), record)
+        write(path.with_name('run.csv'), [record])
     return matrices
 
 # Computation
@@ -146,7 +145,7 @@ def run_seeds(cache_dir):
         folder.mkdir(parents=True, exist_ok=True)
         missing_seeds = [seed for seed in SEEDS if not (folder / f'seed_{seed}.npz').is_file()]
         if missing_seeds:
-            matrix_path = INPUT / 'distances' / method / 'distance_matrix.npy'
+            matrix_path = RESULTS / 'distances' / method / 'distance_matrix.npy'
             distances = np.load(matrix_path)
             for seed in missing_seeds:
                 start = time.perf_counter()
@@ -165,10 +164,6 @@ CATEGORIES=['DNA replication and repair','Chromatin and silencing','Mitosis and 
 N_PERM=10000
 
 # Annotations, statistics and figures
-
-def dump(p,obj):
-    p.parent.mkdir(parents=True,exist_ok=True)
-    p.write_text(json.dumps(obj,ensure_ascii=True,indent=2)+'\n',encoding='utf-8')
 
 def write(p,rows,fields=None):
     p.parent.mkdir(parents=True,exist_ok=True)
@@ -241,7 +236,11 @@ def annotations(ids):
         restored_ORFs=[],
         unmapped_coarse_terms=[r['term'] for r in maprows if r['unmapped_other']],
         )
-    dump(RESULTS/'annotation_summary.json',stats)
+    summary = {key: value for key, value in stats.items() if key != 'universes'}
+    summary['restored_ORFs'] = ';'.join(stats['restored_ORFs'])
+    summary['unmapped_coarse_terms'] = ';'.join(stats['unmapped_coarse_terms'])
+    summary.update({f'universe_{name}': count for name, count in stats['universes'].items()})
+    write(RESULTS / 'annotation_summary.csv', [summary])
     return bases,universes,bp,termnames,aspects,ref,stats
 
 def enrichment(ids,bases,universes,termnames,aspects,cache_dir):
@@ -357,19 +356,21 @@ def similarity(ids,bases,universes,bp,cache_dir):
     write(RESULTS/'tables/similarity_seeds.csv',seedrows)
     write(RESULTS/'tables/similarity_seed_summary.csv',summary)
     write(RESULTS/'tables/similarity_clusters_descriptive.csv',per_cluster)
-    dump(RESULTS/'input/common_background.json',dict(genes=common,N=len(common)))
+    write(RESULTS / 'input' / 'common_background.csv',
+          [{'gene_id': gene} for gene in common], fields=['gene_id'])
 
 def run():
     ids, times, expression = dtw.read_matrix(EXPRESSION)
     matrices = prepare_distances(np.asarray(expression), np.asarray(times))
-    summary = dict(k=N_CLUSTERS, genes=len(ids), timepoints=times, seeds=SEEDS,
-                   permutations=N_PERM, methods=matrices, GO_release=GO_RELEASE)
     cache_dir = RESULTS / 'cache'
+    summary = dict(k=N_CLUSTERS, genes=len(ids), timepoints=';'.join(map(str, times)),
+                   seeds=';'.join(map(str, SEEDS)), permutations=N_PERM, GO_release=GO_RELEASE,
+                   cache=cache_dir.relative_to(RESULTS).as_posix())
     run_seeds(cache_dir)
     bases, universes, bp, names, aspects, _, _ = annotations(ids)
     enrichment(ids, bases, universes, names, aspects, cache_dir)
     similarity(ids, bases, universes, bp, cache_dir)
-    dump(RESULTS / 'run.json', dict(summary, cache=str(cache_dir.relative_to(RESULTS))))
+    write(RESULTS / 'run.csv', [dict(summary, **record) for record in matrices.values()])
     print(f'Biological validation tables: {RESULTS / "tables"}', flush=True)
 
 

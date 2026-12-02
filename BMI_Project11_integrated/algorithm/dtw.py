@@ -2,7 +2,7 @@ import argparse
 from math import inf, sqrt
 from pathlib import Path
 
-from .input_matrix import read_matrix, run
+from .matrix import read_matrix, run
 
 
 MODES = {

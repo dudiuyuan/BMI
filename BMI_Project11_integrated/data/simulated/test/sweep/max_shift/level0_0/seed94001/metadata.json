@@ -1,0 +1,32 @@
+{
+  "model_version": "v4-stronger-perturbations",
+  "split": "benchmark",
+  "config": {
+    "noise_sd": 0.1,
+    "max_shift": 0.0,
+    "amplitude_sd": 0.25,
+    "missing_rate": 0.0,
+    "stretch_strength": 0.15,
+    "seed": 94001,
+    "genes_per_class": 25,
+    "timepoints": 13,
+    "duration": 120
+  },
+  "rows": 150,
+  "classes": [
+    "early_peak",
+    "late_peak",
+    "oscillatory",
+    "transient_induction",
+    "transient_repression",
+    "flat_noise"
+  ],
+  "pulse_transition_midpoints_min": [
+    30,
+    90
+  ],
+  "pulse_transition_scale_min": 3,
+  "warp": "tau = anchor + (u-anchor)/stretch_factor - shift_fraction",
+  "expression_units": "arbitrary",
+  "random_stream_family": "simulation-v4"
+}

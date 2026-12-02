@@ -1,0 +1,8 @@
+{
+  "method": "pearson",
+  "mode": null,
+  "parameters": {},
+  "input_sha256": "d07fc03df99ae716f3c5cb3728093a7fd40320775241a6e5eba34bd761ba5cdc",
+  "algorithm_sha256": "6a22078d62fc5776b99c6086e64d20a6fa503d7c480ba6dc0d72af6521b3a38b",
+  "distance_sha256": "474948df590bb1679e8b6d68794842ccc76e443be880402ecd8d27e95a970958"
+}

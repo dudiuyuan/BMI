@@ -1,0 +1,8 @@
+{
+  "method": "euclidean",
+  "mode": null,
+  "parameters": {},
+  "input_sha256": "d07fc03df99ae716f3c5cb3728093a7fd40320775241a6e5eba34bd761ba5cdc",
+  "algorithm_sha256": "defbca2475afae669fd884301b50ef9a6a9cc0fb044af6207f0921bf13c5c905",
+  "distance_sha256": "9e9946108e7c493e7779f96870fc18fbec4e53c7e66af878190b98aad66ab3dd"
+}

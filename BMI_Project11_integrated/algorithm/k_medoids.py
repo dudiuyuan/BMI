@@ -41,10 +41,6 @@ def k_medoids(distances, k=6, seed=42, n_init=5, max_iter=100):
     Labels and medoid indices start at 0.
     """
     n = len(distances)
-    if not 1 <= k <= n:
-        raise ValueError("k must be between 1 and the number of genes.")
-    if n_init < 1 or max_iter < 1:
-        raise ValueError("n_init and max_iter must be positive.")
 
     rng = random.Random(seed)
     best_cost = None

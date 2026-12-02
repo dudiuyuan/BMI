@@ -1,12 +1,11 @@
 import argparse
 import csv
 import hashlib
-import json
 import math
 import random
 from pathlib import Path
 
-from preprocessing import preprocess_file
+from data.preprocessing import preprocess_file
 
 
 CLASSES = ['early_peak', 'late_peak', 'oscillatory', 'transient_induction',
@@ -14,16 +13,15 @@ CLASSES = ['early_peak', 'late_peak', 'oscillatory', 'transient_induction',
 ANCHORS = {'early_peak': 25/120, 'late_peak': 95/120, 'oscillatory': 0.5,
            'transient_induction': 0.5, 'transient_repression': 0.5, 'flat_noise': 0.5}
 BASE = {'noise_sd': 0.10, 'max_shift': 0.04, 'amplitude_sd': 0.25,
-        'missing_rate': 0.0, 'stretch_strength': 0.15}
+        'missing_rate': 0.05, 'stretch_strength': 0.15}
 LEVELS = {'noise_sd': [0.0, 0.15, 0.30, 0.45],
           'max_shift': [0.0, 0.04, 0.08, 0.12],
           'amplitude_sd': [0.0, 0.25, 0.50, 0.80],
           'missing_rate': [0.0, 0.10, 0.25, 0.40],
           'stretch_strength': [0.0, 0.15, 0.30, 0.45]}
-TUNING_SEED = 63000
+TUNING_SEEDS = [63000, 63001, 63002, 63003, 63004]
 BENCHMARK_SEEDS = [94000, 94001, 94002, 94003, 94004]
 PREFIX = {'tuning': 'T', 'benchmark': 'B'}
-MODEL = 'v4-stronger-perturbations'
 GENES_PER_CLASS = 25
 TIMEPOINTS = 13
 DURATION = 120
@@ -48,9 +46,7 @@ def template(kind, time, width):
         if kind == 'transient_repression':
             pulse = -pulse
         return pulse
-    if kind == 'flat_noise':
-        return 0.0
-    raise ValueError('Unknown curve type: ' + kind)
+    return 0.0  # Flat profile
 
 
 def write_csv(path, rows):
@@ -60,26 +56,11 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def write_json(path, value):
-    with open(path, 'w', encoding='utf-8') as file:
-        json.dump(value, file, indent=2)
-        file.write('\n')
-
-
 def file_hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def generate(split, seed, config):
-    if split not in PREFIX or GENES_PER_CLASS < 1 or TIMEPOINTS < 3:
-        raise ValueError('Invalid split, class size or number of time points')
-    for value in config.values():
-        if not math.isfinite(value) or value < 0:
-            raise ValueError('Perturbation strengths must be finite and nonnegative')
-    if config['missing_rate'] >= 1 or config['stretch_strength'] >= 1:
-        raise ValueError('Missing rate and stretch strength must be below 1')
-    if config['max_shift'] > 0.12:
-        raise ValueError('The v4 design limits maximum shift to 0.12')
     kinds = []
     for kind in CLASSES:
         kinds.extend([kind] * GENES_PER_CLASS)
@@ -87,7 +68,7 @@ def generate(split, seed, config):
     times = []
     for j in range(TIMEPOINTS):
         times.append(DURATION * j / (TIMEPOINTS - 1))
-    expression, truth, clean_curves = [], [], []
+    expression, truth = [], []
     for index, kind in enumerate(kinds, 1):
         gene = f'{PREFIX[split]}{seed:05d}_G{index:04d}'
         shape_rng = random_stream(seed, index, 'morphology')
@@ -103,7 +84,6 @@ def generate(split, seed, config):
         errors = random_stream(seed, index, 'measurement')
         masks = random_stream(seed, index, 'missingness')
         observed = {'gene_id': gene}
-        clean = {'gene_id': gene}
         for minute in times:
             column = f't{minute:g}'
             u = minute / DURATION
@@ -114,79 +94,67 @@ def generate(split, seed, config):
                 observed[column] = ''
             else:
                 observed[column] = format(value, '.12g')
-            clean[column] = format(latent, '.12g')
         expression.append(observed)
-        clean_curves.append(clean)
         truth.append({'gene_id': gene, 'true_cluster': kind})
-        peak_min = DURATION * (anchor + stretch * shift)
-        if kind == 'early_peak' and not 5 <= peak_min <= 45:
-            raise ValueError('Early peak is outside its time window')
-        if kind == 'late_peak' and not 75 <= peak_min <= 115:
-            raise ValueError('Late peak is outside its time window')
-    return expression, truth, clean_curves
+    return expression, truth
 
 
+# Save raw expression and labels, then preprocess the expression matrix.
 def write_dataset(folder, split, seed, config):
-    folder.mkdir(parents=True, exist_ok=False)
-    expression, truth, clean = generate(split, seed, config)
-    write_csv(folder / 'expression.csv', expression)
-    write_csv(folder / 'ground_truth.csv', truth)
-    # Clean curves and labels are not input features or imputation sources.
-    write_csv(folder / 'latent_clean.csv', clean)
-    settings = config.copy()
-    settings.update({'seed': seed, 'genes_per_class': GENES_PER_CLASS,
-                     'timepoints': TIMEPOINTS, 'duration': DURATION})
-    write_json(folder / 'metadata.json', {'model_version': MODEL, 'split': split,
-               'config': settings, 'rows': len(expression), 'classes': CLASSES,
-               'pulse_transition_midpoints_min': [30, 90], 'pulse_transition_scale_min': 3,
-               'warp': 'tau = anchor + (u-anchor)/stretch_factor - shift_fraction',
-               'expression_units': 'arbitrary', 'random_stream_family': 'simulation-v4'})
-    report = preprocess_file(folder / 'expression.csv', folder / 'processed', max_missing=0.4)
+    raw = folder / 'generated_raw'
+    processed = folder / 'generated_preprocessed'
+    raw.mkdir(parents=True)
+
+    expression, truth = generate(split, seed, config)
+    expression_file = raw / 'expression.csv'
+    write_csv(expression_file, expression)
+    write_csv(raw / 'ground_truth.csv', truth)
+
+    report = preprocess_file(expression_file, processed, max_missing=0.4)
     return {'seed': seed, 'genes_input': len(expression), 'genes_kept': report['rows_kept'],
             'missing_cells': report['missing_cells_input'], 'imputed_cells': report['imputed_cells'],
-            'expression_sha256': file_hash(folder / 'expression.csv'),
-            'centered_sha256': file_hash(folder / 'processed' / 'centered.csv')}
+            'expression_sha256': file_hash(expression_file),
+            'centered_sha256': file_hash(processed / 'centered.csv')}
 
 
-def build(output):
-    output.mkdir(parents=True, exist_ok=False)
-    # Only one baseline is used for parameter tuning.
-    write_dataset(output / 'tuning' / 'baseline', 'tuning', TUNING_SEED, BASE)
-    print('tuning: baseline only, seed', TUNING_SEED, flush=True)
+# Generate one baseline per seed and add sweeps when requested.
+def build_split(output, split, seeds, include_sweep):
+    root = output / split
+    for seed in seeds:
+        folder = root / 'baseline' / f'seed{seed}'
+        write_dataset(folder, split, seed, BASE)
 
-    root = output / 'benchmark'
-    write_dataset(root / 'baseline', 'benchmark', BENCHMARK_SEEDS[0], BASE)
+    if not include_sweep:
+        print(f'{split}: {len(seeds)} baselines')
+        return
+
     sweep = root / 'sweep'
     entries = []
     for factor, levels in LEVELS.items():
         for level_index, level in enumerate(levels):
             config = BASE.copy()
             config[factor] = level
-            for seed in BENCHMARK_SEEDS:
+            for seed in seeds:
                 relative = Path(factor) / f'level{level_index}_{level:g}' / f'seed{seed}'
-                info = write_dataset(sweep / relative, 'benchmark', seed, config)
+                info = write_dataset(sweep / relative, split, seed, config)
                 record = {'factor': factor, 'level_index': level_index, 'level': level,
                           'relative_dir': relative.as_posix()}
                 record.update(info)
                 entries.append(record)
     write_csv(sweep / 'sweep_index.csv', entries)
-    write_json(sweep / 'sweep_design.json', {
-        'split': 'benchmark', 'model_version': MODEL, 'factors': LEVELS, 'fixed_others': BASE,
-        'seeds': BENCHMARK_SEEDS, 'datasets': len(entries), 'genes_per_class': GENES_PER_CLASS,
-        'timepoints': TIMEPOINTS, 'duration_min': DURATION, 'max_missing': 0.4,
-        'pulse_transition_midpoints_min': [30, 90], 'pulse_transition_scale_min': 3,
-        'phase_peak_windows_min': {'early_peak': [5, 45], 'late_peak': [75, 115]},
-        'paired_rule': 'Same latent draws and masks within one seed across factor levels.',
-        'baseline_note': 'Baseline repeats first-seed base conditions; not an extra replicate.'})
-    print(f'benchmark: {len(entries)} sweep datasets plus baseline', flush=True)
+    print(f'{split}: {len(seeds)} baselines and {len(entries)} sweep cases')
+
+
+def build(output):
+    output.mkdir(parents=True)
+    build_split(output, 'tuning', TUNING_SEEDS, include_sweep=False)
+    build_split(output, 'benchmark', BENCHMARK_SEEDS, include_sweep=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description='Generate the v4 simulation design')
     parser.add_argument('--output', type=Path, required=True, help='new output folder')
     args = parser.parse_args()
-    if args.output.exists():
-        parser.error('output exists; choose a new folder')
     build(args.output)
     print('done:', args.output)
 

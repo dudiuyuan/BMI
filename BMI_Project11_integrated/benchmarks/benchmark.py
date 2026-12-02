@@ -23,7 +23,6 @@ from pathlib import Path
 from algorithm import dtw, euclidean, pearson
 from algorithm import k_medoids as cluster
 from benchmarks.metrics import clustering_scores, timed
-from data.simulated.generate_sweep import generate_experiment_data
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -88,6 +87,13 @@ def source_lock(team, output):
     return originals
 
 
+def truth_file(folder):
+    raw = folder / "generated_raw"
+    if raw.is_dir():
+        return raw / "ground_truth.csv"
+    return folder / "ground_truth.csv"
+
+
 def collect_datasets(simulated, groups):
     datasets = []
     for group in groups:
@@ -104,13 +110,24 @@ def collect_datasets(simulated, groups):
                                      expected_n_genes=int(entry["genes_kept"])))
         else:
             folder = simulated / group
+            seed_folders = sorted(path for path in folder.glob("seed*") if path.is_dir())
+            if seed_folders:
+                for seed_folder in seed_folders:
+                    seed = int(seed_folder.name[4:])
+                    datasets.append(dict(dataset_id=f"{group}_S{seed}", dataset_group=group,
+                                         factor="", level_index="", level="", data_seed=seed,
+                                         folder=seed_folder))
+                continue
             meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
             datasets.append(dict(dataset_id=group, dataset_group=group, factor="", level_index="", level="",
                                  data_seed=meta["config"]["seed"], folder=folder))
     # Input checks do not read truth; truth is joined only after predictions.
     manifests = []
     for dataset in datasets:
-        source = dataset["folder"] / "processed" / "centered.csv"
+        processed = dataset["folder"] / "generated_preprocessed"
+        if not processed.is_dir():
+            processed = dataset["folder"] / "processed"
+        source = processed / "centered.csv"
         actual_sha = digest(source)
         if dataset.get("expected_input_sha256", actual_sha) != actual_sha:
             raise ValueError(f"Input checksum mismatch: {source}")
@@ -118,7 +135,7 @@ def collect_datasets(simulated, groups):
         if len(ids) != dataset.get("expected_n_genes", len(ids)):
             raise ValueError(f"Retained gene count mismatch: {source}")
         dataset.update(input=source, input_sha256=actual_sha,
-                       truth_sha256=digest(dataset["folder"] / "ground_truth.csv"),
+                       truth_sha256=digest(truth_file(dataset["folder"])),
                        n_genes=len(ids), n_timepoints=len(times))
         manifests.append({key: str(value) if isinstance(value, Path) else value for key, value in dataset.items()})
     return datasets, manifests
@@ -209,7 +226,7 @@ def get_prediction(output, matrix_meta, matrix, k, cluster_options, cluster_sha2
 
 
 def align_truth(folder, ids, label_column):
-    truth = read_csv(folder / "ground_truth.csv")
+    truth = read_csv(truth_file(folder))
     lookup = {row["gene_id"]: row for row in truth}
     if len(lookup) != len(truth):
         raise ValueError("Duplicate ground truth gene IDs")
@@ -251,6 +268,8 @@ def run(args):
                    implementation=platform.python_implementation(), parallelism="single process, sequential methods",
                    created_utc=datetime.now(timezone.utc).isoformat(), argv=sys.argv))
     if args.generate:
+        from data.simulated.generate_sweep import generate_experiment_data
+
         generate_experiment_data(template_dir, data_dir, args.groups, max_gap=args.max_gap)
     datasets, manifest = collect_datasets(data_dir, args.groups)
     old_manifest_file = output / "dataset_manifest.json"
@@ -280,7 +299,7 @@ def run(args):
                                                             source_hashes[CODE_PATHS[3]])
                 truth, n_input = align_truth(dataset["folder"], ids, label_column)
                 metric_values = clustering_scores(truth, prediction["labels"])
-                if set(truth) != set(row[label_column] for row in read_csv(dataset["folder"] / "ground_truth.csv")):
+                if set(truth) != set(row[label_column] for row in read_csv(truth_file(dataset["folder"]))):
                     raise ValueError("A true class disappeared after filtering; revisit K before scoring")
                 prediction_relative = Path("predictions") / dataset["dataset_id"] / method / f"{task}.csv"
                 prediction_rows = [dict(gene_id=gene, predicted_cluster=predicted, true_label=actual,

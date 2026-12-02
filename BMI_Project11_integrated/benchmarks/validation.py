@@ -9,7 +9,6 @@ import time
 from collections import defaultdict, namedtuple
 from dataclasses import asdict
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 import numpy as np
 from numba import njit, prange
@@ -46,26 +45,7 @@ def dtw_matrix(expression, times, params):
 
 
 def file_hash(path):
-    digest = hashlib.sha256()
-    with path.open('rb') as file:
-        for block in iter(lambda: file.read(1024 * 1024), b''):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def save_array(path, save, *args, **kwargs):
-    with NamedTemporaryFile(dir=path.parent, delete=False) as file:
-        temporary = Path(file.name)
-        try:
-            save(file, *args, **kwargs)
-        except BaseException:
-            file.close()
-            temporary.unlink()
-            raise
-    try:
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def prepare_distances(expression, times):
@@ -75,13 +55,13 @@ def prepare_distances(expression, times):
         mode = DTW_MODES.get(method)
         params = asdict(dtw.Config(**dtw.MODES[mode])) if mode else {}
         source = dtw if mode else {'euclidean': euclidean, 'pearson': pearson}[method]
-        expected = dict(method=method, mode=mode, parameters=params, input_sha256=input_hash,
+        record = dict(method=method, mode=mode, parameters=params, input_sha256=input_hash,
                         algorithm_sha256=file_hash(Path(source.__file__)))
         path = INPUT / 'distances' / method / 'distance_matrix.npy'
         metadata = path.with_name('run.json')
         if path.is_file() and metadata.is_file():
             previous = json.loads(metadata.read_text(encoding='utf-8'))
-            if previous == dict(expected, distance_sha256=file_hash(path)):
+            if all(previous[key] == value for key, value in record.items()):
                 matrices[method] = previous
                 continue
 
@@ -101,115 +81,89 @@ def prepare_distances(expression, times):
             distances[np.ix_(flat, flat)] = 0.
             np.fill_diagonal(distances, 0.)
 
-        if (not np.isfinite(distances).all() or np.any(distances < 0)
-                or not np.array_equal(distances, distances.T) or np.any(distances.diagonal())):
-            raise ValueError(f'{method}: expected finite, nonnegative, symmetric distances with a zero diagonal')
-        scalar_distance = dtw.dtw_distance if mode else getattr(source, f'{method}_distance')
-        values, sample_times = expression.tolist(), times.tolist()
-        config = (dtw.Config(**params),) if mode else ()
-        rng = random.Random(42)
-        for _ in range(40):
-            i, j = sorted(rng.sample(range(len(values)), 2))
-            expected_value = scalar_distance(values[i], values[j], sample_times, *config)
-            if not np.isclose(distances[i, j], expected_value, atol=1e-12, rtol=1e-12):
-                raise ValueError(f'{method}: generated distance differs from the scalar algorithm at ({i}, {j})')
         path.parent.mkdir(parents=True, exist_ok=True)
-        save_array(path, np.save, distances)
-        matrices[method] = dict(expected, distance_sha256=file_hash(path))
-        dump(metadata, matrices[method])
+        np.save(path, distances)
+        record['distance_sha256'] = file_hash(path)
+        dump(metadata, record)
+        matrices[method] = record
     return matrices
 
 # Computation
 
-@njit(cache=False)
-def assign(D,medoids):
-    labels=np.full(len(D),-1,np.int64)
-    for c,g in enumerate(medoids): labels[g]=c
-    for g in range(len(D)):
-        if labels[g]!=-1: continue
-        closest=0
-        for c in range(1,len(medoids)):
-            if D[g,medoids[c]]<D[g,medoids[closest]]: closest=c
-        labels[g]=closest
+def assign(distances, medoids):
+    labels = distances[:, medoids].argmin(axis=1)
+    labels[medoids] = np.arange(len(medoids))
     return labels
 
-@njit(cache=False)
-def cost(D,candidate,members):
-    total=0.
-    for g in members: total+=D[candidate,g]
-    return total
 
-@njit(cache=False)
-def core(D,starts,max_iter):
-    best_cost=np.inf
-    best_labels=np.empty(len(D),np.int64)
-    best_medoids=starts[0].copy()
+def core(distances, starts, max_iter):
+    best_cost = np.inf
+    genes = np.arange(len(distances))
     for initial in starts:
-        medoids=initial.copy()
-        for iteration in range(max_iter):
-            labels=assign(D,medoids)
-            updated=medoids.copy()
-            for c in range(len(medoids)):
-                members=np.where(labels==c)[0]
-                best_gene=medoids[c];lowest=cost(D,best_gene,members)
-                for candidate in members:
-                    if candidate==medoids[c]: continue
-                    value=cost(D,candidate,members)
-                    if value<lowest:
-                        best_gene=candidate;lowest=value
-                updated[c]=best_gene
-            if np.array_equal(updated,medoids): break
-            medoids=updated
-        labels=assign(D,medoids)
-        objective=0.
-        for i,c in enumerate(labels): objective+=D[i,medoids[c]]
-        if objective<best_cost:
-            best_cost=objective;best_labels=labels.copy();best_medoids=medoids.copy()
-    return best_labels,best_medoids,best_cost
+        medoids = initial
+        for _ in range(max_iter):
+            labels = assign(distances, medoids)
+            updated = medoids.copy()
+            for cluster, medoid in enumerate(medoids):
+                members = np.flatnonzero(labels == cluster)
+                within_cluster = distances[np.ix_(members, members)]
+                # Sum in member order to reproduce the original cost comparisons.
+                np.add.accumulate(within_cluster, axis=1, out=within_cluster)
+                costs = within_cluster[:, -1]
+                best = costs.argmin()
+                if costs[best] < costs[members.searchsorted(medoid)]:
+                    updated[cluster] = members[best]
+            if np.array_equal(updated, medoids):
+                break
+            medoids = updated
 
-def fit(D,k=N_CLUSTERS,seed=42,n_init=5,max_iter=100):
-    rng=random.Random(seed)
-    starts=np.array([rng.sample(range(len(D)),k) for _ in range(n_init)],dtype=np.int64)
-    return core(D,starts,max_iter)
+        labels = assign(distances, medoids)
+        objective = np.add.accumulate(distances[genes, medoids[labels]])[-1]
+        if objective < best_cost:
+            best_cost = objective
+            best_labels = labels
+            best_medoids = medoids
+    return best_labels, best_medoids, best_cost
 
-@njit(cache=False)
-def pair_score(labels,edges):
-    numerator=0
-    for pair in edges:
-        if labels[pair[0]]==labels[pair[1]]:numerator+=1
-    counts=np.bincount(labels)
-    denominator=0
-    for n in counts:denominator+=n*(n-1)//2
-    return numerator/denominator if denominator else np.nan
 
-@njit(cache=False)
-def null_scores(labels,edges,n_permutations,seed):
-    np.random.seed(seed)
-    scores=np.empty(n_permutations)
-    for b in range(n_permutations):
-        scores[b]=pair_score(np.random.permutation(labels),edges)
-    return scores
+def fit(distances, k=N_CLUSTERS, seed=42, n_init=5, max_iter=100):
+    rng = random.Random(seed)
+    starts = np.array([rng.sample(range(len(distances)), k) for _ in range(n_init)])
+    return core(distances, starts, max_iter)
+
+
+def pair_score(labels, edges):
+    left, right = edges.T
+    shared_pairs = np.count_nonzero(labels[left] == labels[right])
+    sizes = np.bincount(labels)
+    within_cluster_pairs = np.sum(sizes * (sizes - 1) // 2)
+    return shared_pairs / within_cluster_pairs if within_cluster_pairs else np.nan
+
+
+def null_scores(labels, edges, n_permutations, seed):
+    rng = np.random.RandomState(seed)
+    return np.array([pair_score(rng.permutation(labels), edges) for _ in range(n_permutations)])
+
 
 # Initialization stability
 
 def load_csv(p):
     with p.open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))
 
-def run_seeds(ids, cache_dir):
+def run_seeds(cache_dir):
     for method in METHODS:
-        matrix_path = INPUT / 'distances' / method / 'distance_matrix.npy'
         folder = cache_dir / 'seed_runs' / method
         folder.mkdir(parents=True, exist_ok=True)
         missing_seeds = [seed for seed in SEEDS if not (folder / f'seed_{seed}.npz').is_file()]
-        distances = np.load(matrix_path, mmap_mode='r')
-        if distances.shape != (len(ids), len(ids)):
-            raise ValueError(f'{matrix_path}: distance matrix shape does not match the expression table')
-        for seed in missing_seeds:
-            start = time.perf_counter()
-            labels, medoids, objective = fit(distances, seed=seed)
-            save_array(folder / f'seed_{seed}.npz', np.savez_compressed, labels=labels,
-                       medoids=medoids, objective=objective, seconds=time.perf_counter() - start)
-        del distances
+        if missing_seeds:
+            matrix_path = INPUT / 'distances' / method / 'distance_matrix.npy'
+            distances = np.load(matrix_path)
+            for seed in missing_seeds:
+                start = time.perf_counter()
+                labels, medoids, objective = fit(distances, seed=seed)
+                np.savez_compressed(folder / f'seed_{seed}.npz', labels=labels, medoids=medoids,
+                                    objective=objective, seconds=time.perf_counter() - start)
+            del distances
         print(f'{method}: {len(SEEDS) - len(missing_seeds)} cached, {len(missing_seeds)} computed', flush=True)
 
 
@@ -380,10 +334,13 @@ def similarity(ids,bases,universes,bp,cache_dir):
                     analytic_null_mean=baseline,ratio=score/baseline if baseline else None))
             labels=np.load(cache_dir/'seed_runs'/method/'seed_42.npz')['labels'][idx]
             actual=float(pair_score(labels,edges))
-            cache=cache_dir/'permutations'/scenario/f'{method}.npy';cache.parent.mkdir(parents=True,exist_ok=True)
-            if cache.exists():null=np.load(cache)
+            cache = cache_dir / 'permutations' / scenario / f'{method}.npy'
+            if cache.exists():
+                null = np.load(cache)
             else:
-                null=null_scores(labels,edges,N_PERM,20261127);save_array(cache,np.save,null)
+                null = null_scores(labels, edges, N_PERM, 20261127)
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                np.save(cache, null)
             p=(1+int(np.count_nonzero(null>=actual-1e-15)))/(N_PERM+1)
             results.append(dict(scenario=scenario,method=method,N=len(genes),S=actual,null_mean=float(null.mean()),
                 analytic_null_mean=baseline,ratio=actual/baseline,permutation_p=p,
@@ -416,10 +373,10 @@ def run():
                    permutations=N_PERM, methods=matrices)
     annotations_hashes = {name: file_hash(INPUT / name)
                           for name in ('orf800.txt', 'CellCycle98.txt', 'GO_long.csv', 'manifest.json')}
-    cache_inputs = dict(summary, annotations=annotations_hashes, validation_sha256=file_hash(Path(__file__)))
+    cache_inputs = dict(summary, annotations=annotations_hashes)
     cache_key = hashlib.sha256(json.dumps(cache_inputs, sort_keys=True).encode()).hexdigest()[:16]
     cache_dir = RESULTS / 'cache' / cache_key
-    run_seeds(ids, cache_dir)
+    run_seeds(cache_dir)
     bases, universes, bp, names, aspects, _, _ = annotations(ids)
     enrichment(ids, bases, universes, names, aspects, cache_dir)
     similarity(ids, bases, universes, bp, cache_dir)

@@ -1,7 +1,6 @@
 """Validate six-cluster GSE3635 partitions from four distance methods."""
 
 import csv
-import hashlib
 import json
 import random
 import re
@@ -15,7 +14,7 @@ from numba import njit, prange
 from scipy.spatial.distance import pdist, squareform
 from scipy.stats import fisher_exact, hypergeom
 
-from algorithm import dtw, euclidean, pearson
+from algorithm import dtw
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'data' / 'real' / 'Biological_validation'
@@ -27,6 +26,7 @@ DTW_MODES = {'standard': 'standard', 'diagonal-time': 'Diagonal & Time'}
 METHODS = ['standard', 'euclidean', 'pearson', 'diagonal-time']
 N_CLUSTERS = 6
 SEEDS = list(range(42, 62))
+GO_RELEASE = '2026_04'
 DTWParameters = namedtuple('DTWParameters', ['step_penalty', 'time_penalty'])
 compiled_dtw = njit(dtw.dtw_distance)
 
@@ -44,26 +44,16 @@ def dtw_matrix(expression, times, params):
     return distances
 
 
-def file_hash(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def prepare_distances(expression, times):
-    input_hash = file_hash(EXPRESSION)
     matrices = {}
     for method in METHODS:
         mode = DTW_MODES.get(method)
         params = asdict(dtw.Config(**dtw.MODES[mode])) if mode else {}
-        source = dtw if mode else {'euclidean': euclidean, 'pearson': pearson}[method]
-        record = dict(method=method, mode=mode, parameters=params, input_sha256=input_hash,
-                        algorithm_sha256=file_hash(Path(source.__file__)))
+        record = dict(method=method, mode=mode, parameters=params)
+        matrices[method] = record
         path = INPUT / 'distances' / method / 'distance_matrix.npy'
-        metadata = path.with_name('run.json')
-        if path.is_file() and metadata.is_file():
-            previous = json.loads(metadata.read_text(encoding='utf-8'))
-            if all(previous[key] == value for key, value in record.items()):
-                matrices[method] = previous
-                continue
+        if path.is_file():
+            continue
 
         print(f'{method}: computing GSE3635 distances', flush=True)
         if mode:
@@ -83,9 +73,7 @@ def prepare_distances(expression, times):
 
         path.parent.mkdir(parents=True, exist_ok=True)
         np.save(path, distances)
-        record['distance_sha256'] = file_hash(path)
-        dump(metadata, record)
-        matrices[method] = record
+        dump(path.with_name('run.json'), record)
     return matrices
 
 # Computation
@@ -235,7 +223,6 @@ def annotations(ids):
     target=RESULTS/'input/process_mapping.csv'
     write(target,maprows)
     gofile=INPUT/'GO_long.csv'
-    gm=json.loads((gofile.parent/'manifest.json').read_text(encoding='utf-8'))
     go=defaultdict(set);bp=defaultdict(set);termnames={};aspects={}
     for r in load_csv(gofile):
         if r['GO_code'] in ['GO:0008150','GO:0003674','GO:0005575']:continue
@@ -248,7 +235,7 @@ def annotations(ids):
         process_blank=sum(not r['Process_raw'].strip() for r in ref),
         fine_terms=len(mapping),coarse_categories=len(CATEGORIES),
         expression_genes=len(ids),spellman_in_expression=len(set(ids)&known),
-        universes={k:len(v) for k,v in universes.items()},GO_release=gm['uniprot_release'],
+        universes={k:len(v) for k,v in universes.items()},GO_release=GO_RELEASE,
         restored_ORFs=[r['gene_id'] for r in ref if r['mapping_rule']!='ORF'],
         unmapped_coarse_terms=[r['term'] for r in maprows if r['unmapped_other']],
         )
@@ -370,12 +357,8 @@ def run():
     ids, times, expression = dtw.read_matrix(EXPRESSION)
     matrices = prepare_distances(np.asarray(expression), np.asarray(times))
     summary = dict(k=N_CLUSTERS, genes=len(ids), timepoints=times, seeds=SEEDS,
-                   permutations=N_PERM, methods=matrices)
-    annotations_hashes = {name: file_hash(INPUT / name)
-                          for name in ('orf800.txt', 'CellCycle98.txt', 'GO_long.csv', 'manifest.json')}
-    cache_inputs = dict(summary, annotations=annotations_hashes)
-    cache_key = hashlib.sha256(json.dumps(cache_inputs, sort_keys=True).encode()).hexdigest()[:16]
-    cache_dir = RESULTS / 'cache' / cache_key
+                   permutations=N_PERM, methods=matrices, GO_release=GO_RELEASE)
+    cache_dir = RESULTS / 'cache'
     run_seeds(cache_dir)
     bases, universes, bp, names, aspects, _, _ = annotations(ids)
     enrichment(ids, bases, universes, names, aspects, cache_dir)

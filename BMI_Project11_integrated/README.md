@@ -48,8 +48,8 @@ python3 -m plotting.biological_validation
 随包的 centered.csv 来自 [GEO GSE3635 发布的 Series Matrix](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE3635)。数据准备时保留标准酵母 ORF，过滤缺失超过 40% 的基因，按时间做线性插补并逐基因减均值。矩阵包含 6,214 个基因和 13 个采样时间点。
 
 1. real 读取 centered.csv，计算选定的距离并跑 K-medoids，默认 k=5。输出写到 results/real_clustering/<method>/，含 assignments.csv、medoids.csv 和 run.json。要比较更多方法，分别用 --method pearson、--method standard 或其他 DTW 模式运行。完整 DTW 的两两距离计算需要较长时间。--limit 120 可先试跑，默认输出到 results/real_smoke/。
-2. biological 比较标准 DTW、欧氏、皮尔森和新版 `Diagonal & Time`。后者对应六类模拟调参中平均 ARI 最高的配置 `step_penalty=0.05`、`time_penalty=2`，在表中记作 `diagonal-time`。命令检查距离矩阵的输入和算法记录，必要时用 GSE3635 重新计算矩阵，再用同一套 K-medoids 分六簇。用种子 42 的分簇做 Spellman 和 GO 富集及 10,000 次置换检验，用种子 42–61 评估初始化稳定性。统计表、缓存和运行参数写入 `output/`。
-3. plotting.biological_validation 读取 `output/run.json` 和 `output/tables/` 中的结果，并将图写入 `output/figures/`。可以单独重画。
+2. biological 比较标准 DTW、欧氏、皮尔森和新版 `Diagonal & Time`。后者对应六类模拟调参中平均 ARI 最高的配置 `step_penalty=0.05`、`time_penalty=2`，在表中记作 `diagonal-time`。命令检查距离矩阵的输入和算法记录，必要时用 GSE3635 重新计算矩阵，再用同一套 K-medoids 分六簇。用种子 42 的分簇做 Spellman 和 GO 富集及 10,000 次置换检验，用种子 42–61 评估初始化稳定性。统计表、缓存和运行参数写入 `results/biological/`。
+3. plotting.biological_validation 在 `results/biological/` 下读取 `run.json` 和 `tables/` 中的结果，并将图写入同一目录下的 `figures/`。可以单独重画。
 
 置换检验在各注释场景的基因背景内打乱簇标签，保留簇大小，并对四种方法的检验结果做 BH 校正。results/reference/ 保留历史分簇和旧版验证结果。生物学验证的距离矩阵由现有 Git 忽略规则管理，分发工作目录时需随包携带。
 

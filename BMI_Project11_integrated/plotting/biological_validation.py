@@ -1,4 +1,4 @@
-"""Render figures from run.csv and statistical tables in output."""
+"""Render figures from run.csv and statistical tables in results/biological."""
 
 import csv
 from math import log10
@@ -6,7 +6,7 @@ from pathlib import Path
 from textwrap import fill
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / 'output'
+RESULTS = ROOT / 'results' / 'biological'
 SPELLMAN_LABELS = ROOT / 'data' / 'real' / 'Biological_validation' / 'Spellman_gene_labels.csv'
 
 
@@ -150,7 +150,8 @@ def main():
     k = cluster_counts.pop()
     with SPELLMAN_LABELS.open(encoding='utf-8-sig', newline='') as file:
         phase_labels = sorted({row['Peak'].strip() for row in csv.DictReader(file)} - {''})
-    labels = {'standard': 'Standard DTW', 'euclidean': 'Euclidean', 'pearson': 'Pearson'}
+    labels = {'standard': 'Standard DTW', 'euclidean': 'Euclidean', 'pearson': 'Pearson',
+              'best-dtw': 'best DTW'}
     methods = {row['method']: labels.get(row['method'], row['mode'] or row['method']) for row in run}
 
     tables = {}

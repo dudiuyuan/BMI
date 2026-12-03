@@ -24,7 +24,7 @@ def main():
             real_clustering.run(args)
             return
         if args.experiment == "biological":
-            from benchmarks import validation
+            from biological_validation import validation
 
             validation.run()
             return

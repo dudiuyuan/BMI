@@ -1,109 +1,115 @@
-"""ARI, NMI and silhouette scores for clustering, and run time.
+"""Calculate ARI, NMI and silhouette scores."""
 
-ARI uses Hubert-Arabie adjustment. NMI uses arithmetic-mean entropy.
-"""
-import time
-from collections import Counter
-from math import fsum, log
+from math import log
 
-from algorithm.k_medoids import k_medoids
+
+def choose_two(number):
+    return number * (number - 1) // 2
+
+
+def entropy(counts, n):
+    value = 0.0
+    for count in counts.values():
+        probability = count / n
+        value -= probability * log(probability)
+    return value
 
 
 def clustering_scores(truth, prediction):
-    truth, prediction = list(truth), list(prediction)
-    if not truth or len(truth) != len(prediction):
-        raise ValueError("Truth and prediction must have the same positive length")
+    if len(truth) == 0 or len(truth) != len(prediction):
+        raise ValueError('Truth and prediction must have the same positive length.')
+
     n = len(truth)
-    rows, cols = Counter(truth), Counter(prediction)
-    cells = Counter(zip(truth, prediction))
-    choose2 = lambda size: size * (size - 1) // 2
-    if n < 2:
-        return {"ari": 1.0, "nmi": 1.0}
-    observed = sum(choose2(size) for size in cells.values())
-    sum_rows = sum(choose2(size) for size in rows.values())
-    sum_cols = sum(choose2(size) for size in cols.values())
-    # An integer form avoids cancellation when the expected agreement is large.
-    numerator = 2 * (observed * choose2(n) - sum_rows * sum_cols)
-    denominator = (sum_rows + sum_cols) * choose2(n) - 2 * sum_rows * sum_cols
-    ari = numerator / denominator if denominator else 1.0
-    h_true = -fsum(count / n * log(count / n) for count in rows.values())
-    h_prediction = -fsum(count / n * log(count / n) for count in cols.values())
-    mutual = fsum(count / n * log(count * n / (rows[a] * cols[b])) for (a, b), count in cells.items())
-    normalizer = (h_true + h_prediction) / 2
-    nmi = mutual / normalizer if normalizer else 1.0
-    # Remove harmless negative or above-one roundoff; never hide a structural error.
-    if -1e-12 < nmi < 0:
-        nmi = 0.0
-    if 1 < nmi < 1 + 1e-12:
-        nmi = 1.0
-    return {"ari": ari, "nmi": nmi}
+    true_counts = {}
+    predicted_counts = {}
+    joint_counts = {}
+    for i in range(n):
+        true_label = truth[i]
+        predicted_label = prediction[i]
+        pair = (true_label, predicted_label)
+        true_counts[true_label] = true_counts.get(true_label, 0) + 1
+        predicted_counts[predicted_label] = predicted_counts.get(predicted_label, 0) + 1
+        joint_counts[pair] = joint_counts.get(pair, 0) + 1
+
+    # ARI compares pairs of genes and corrects for agreement by chance.
+    observed = 0
+    for count in joint_counts.values():
+        observed += choose_two(count)
+    true_pairs = 0
+    for count in true_counts.values():
+        true_pairs += choose_two(count)
+    predicted_pairs = 0
+    for count in predicted_counts.values():
+        predicted_pairs += choose_two(count)
+
+    ari = 1.0
+    if n > 1:
+        expected = true_pairs * predicted_pairs / choose_two(n)
+        maximum = (true_pairs + predicted_pairs) / 2
+        if maximum != expected:
+            ari = (observed - expected) / (maximum - expected)
+
+    # NMI divides mutual information by the mean of the two entropies.
+    information = 0.0
+    for pair, count in joint_counts.items():
+        true_label, predicted_label = pair
+        ratio = count * n / (true_counts[true_label] * predicted_counts[predicted_label])
+        information += count / n * log(ratio)
+    mean_entropy = (entropy(true_counts, n) + entropy(predicted_counts, n)) / 2
+    nmi = 1.0
+    if mean_entropy != 0:
+        nmi = information / mean_entropy
+        nmi = max(0.0, min(1.0, nmi))
+    return {'ari': ari, 'nmi': nmi}
 
 
-def silhouette_score(distances, labels):
-    """Return the mean silhouette score for one clustering."""
+def silhouette_values(distances, prediction):
     n = len(distances)
-    for row in distances:
-        if len(row) != n:
-            raise ValueError("The distance matrix must be square.")
-    if len(labels) != n:
-        raise ValueError("There must be one cluster label per gene.")
+    if len(prediction) != n:
+        raise ValueError('There must be one cluster label per gene.')
 
     groups = {}
-    for gene, label in enumerate(labels):
+    for i in range(n):
+        label = prediction[i]
         if label not in groups:
             groups[label] = []
-        groups[label].append(gene)
+        groups[label].append(i)
     if not 2 <= len(groups) < n:
-        raise ValueError("Silhouette requires between 2 and n - 1 clusters.")
+        raise ValueError('Silhouette requires between 2 and n - 1 clusters.')
 
-    score_sum = 0.0
-    for gene, label in enumerate(labels):
-        own_group = groups[label]
+    scores = []
+    for i in range(n):
+        row = distances[i]
+        if hasattr(row, 'tolist'):
+            row = row.tolist()
+        own_group = groups[prediction[i]]
         if len(own_group) == 1:
-            continue  # Silhouette is zero for a single gene in a cluster.
+            scores.append(0.0)
+            continue
 
-        # Average distance to the other genes in this cluster.
-        total = 0
-        for other in own_group:
-            if other != gene:
-                total += distances[gene][other]
+        # a: mean distance to the other genes in the same cluster.
+        total = 0.0
+        for j in own_group:
+            if j != i:
+                total += row[j]
         a = total / (len(own_group) - 1)
 
-        # Find the closest other cluster by average distance.
-        b = float("inf")
-        for other_label, members in groups.items():
-            if other_label == label:
-                continue
-            total = 0
-            for other in members:
-                total += distances[gene][other]
-            average = total / len(members)
-            if average < b:
-                b = average
+        # b: the smallest mean distance to another cluster.
+        b = float('inf')
+        for label, members in groups.items():
+            if label != prediction[i]:
+                total = 0.0
+                for j in members:
+                    total += row[j]
+                b = min(b, total / len(members))
 
-        scale = max(a, b)
-        if scale > 0:
-            score_sum += (b - a) / scale
-
-    return score_sum / n
-
-
-def compare_k(distances, k_values, seed=42, n_init=5, max_iter=100):
-    """Return the silhouette score for each k."""
-    scores = {}
-    for k in k_values:
-        if not 2 <= k < len(distances):
-            raise ValueError("Candidate k values must be between 2 and n - 1.")
-        labels, _ = k_medoids(
-            distances, k=k, seed=seed, n_init=n_init, max_iter=max_iter
-        )
-        scores[k] = silhouette_score(distances, labels)
+        if max(a, b) == 0:
+            scores.append(0.0)
+        else:
+            scores.append((b - a) / max(a, b))
     return scores
 
 
-def timed(function):
-    """Run function() and return (its result, seconds it took)."""
-    start = time.perf_counter()
-    result = function()
-    seconds = time.perf_counter() - start
-    return result, seconds
+def silhouette_score(distances, prediction):
+    scores = silhouette_values(distances, prediction)
+    return sum(scores) / len(scores)

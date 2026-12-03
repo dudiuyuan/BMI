@@ -1,0 +1,18 @@
+﻿basis,method,cluster,term,term_name,GO_aspect,N,K,n,a,b,c,d,phi,fold,p_phi,p_enrichment,hit_genes,Functions,q_phi,q_enrichment,significant_enrichment
+Process_fine,best-dtw,5,bud site selection,bud site selection,,398,7,6,0,6,7,385,-0.016553629588077552,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,cell cycle,cell cycle,,398,30,6,1,5,29,363,0.04278123309532189,2.2111111111111112,0.3770671856752778,0.3770671856752778,YMR055C,YMR055C:unknown,0.9998843446680583,1.0,False
+Process_fine,best-dtw,5,cell wall biogenesis,cell wall biogenesis,,398,15,6,0,6,15,377,-0.024483800619590896,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,chromatin structure,chromatin structure,,398,16,6,0,6,16,376,-0.02531983676860248,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,cytoskeleton,cytoskeleton,,398,19,6,0,6,19,373,-0.027700638978495045,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,dna repair,dna repair,,398,16,6,0,6,16,376,-0.02531983676860248,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,dna replication,dna replication,,398,31,6,1,5,30,362,0.04098296009493678,2.139784946236559,0.38722369895231123,0.38722369895231123,YKL108W,YKL108W:unknown; interacts with Dpb11p,0.9998843446680583,1.0,False
+Process_fine,best-dtw,5,drug resistance,drug resistance,,398,5,6,0,6,5,387,-0.01395472616365292,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,fatty acid metabolism,fatty acid metabolism,,398,6,6,0,6,6,386,-0.015306122448979591,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,mating,mating,,398,16,6,0,6,16,376,-0.02531983676860248,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,meiosis,meiosis,,398,9,6,0,6,9,383,-0.0188182418500243,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,mitosis,mitosis,,398,19,6,0,6,19,373,-0.027700638978495045,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,protein glycosylation,protein glycosylation,,398,7,6,0,6,7,385,-0.016553629588077552,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,secretion,secretion,,398,11,6,0,6,11,381,-0.020858037875788885,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,signaling,signaling,,398,8,6,0,6,8,384,-0.017719247798458352,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,transcription,transcription,,398,12,6,0,6,12,380,-0.02181371136682661,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,best-dtw,5,transport,transport,,398,19,6,1,5,18,374,0.06900860938502275,3.4912280701754383,0.2557678240406677,0.2557678240406677,YFL011W,YFL011W:hexose permease,0.8696106017382702,1.0,False

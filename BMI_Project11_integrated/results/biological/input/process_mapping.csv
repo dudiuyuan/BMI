@@ -9,16 +9,15 @@ arginine metabolism,Metabolism,False
 aromatic amino acid metabolism,Metabolism,False
 asparagine biosynthesis,Metabolism,False
 atp synthesis,Metabolism,False
+axial,,True
+bipolar,,True
 branched chain amino acid biosynthesis,Metabolism,False
 branched chain amino acid degradation,,True
 bud emergence,Budding and polarity,False
 bud site selection,Budding and polarity,False
-"bud site selection, axial",Budding and polarity,False
-"bud site selection, bipolar",Budding and polarity,False
 cell cycle,Cell cycle regulation,False
 cell cycle (growth inhibitor),Cell cycle regulation,False
 cell cycle and meiosis,Cell cycle regulation;Meiosis and sporulation,False
-"cell cycle, checkpoint",Cell cycle regulation,False
 cell fusion,,True
 cell polarity,Budding and polarity,False
 cell size,,True
@@ -26,7 +25,11 @@ cell wall biogenesis,Cell wall and cytokinesis,False
 cell wall biosynthesis,Cell wall and cytokinesis,False
 cell wall integrity and stress response,Cell wall and cytokinesis,False
 cell wall protein,Cell wall and cytokinesis,False
+checkpoint,Cell cycle regulation,False
 chromatin structure,Chromatin and silencing,False
+chromosome condensation and segregation,Mitosis and segregation,False
+chromosome segregation,Mitosis and segregation,False
+chromosome transmission,Mitosis and segregation,False
 cytokinesis,Cell wall and cytokinesis,False
 cytoskeleton,Cytoskeleton,False
 diauxic shift,Metabolism,False
@@ -34,8 +37,6 @@ diepoxybutane and mitomycin c resistance,,True
 dna damage checkpoint,Cell cycle regulation,False
 dna repair,DNA replication and repair,False
 dna repair and recombination,DNA replication and repair,False
-"dna repair, mitochondrial",DNA replication and repair,False
-"dna repair, recombination",DNA replication and repair,False
 dna replication,DNA replication and repair,False
 dna replication and repair,DNA replication and repair,False
 drug resistance,,True
@@ -53,6 +54,7 @@ golgi organization,Secretion and trafficking,False
 h+ homeostasis,,True
 heat shock response,,True
 heme biosynthesis,Metabolism,False
+high osmolarity pathway,,True
 homothallic switching endonuclease,Mating and pheromone,False
 iron homeostasis,,True
 karyogamy,Mating and pheromone,False
@@ -62,32 +64,27 @@ mannose metabolism,Metabolism,False
 mating,Mating and pheromone,False
 mating type switching,Mating and pheromone,False
 meiosis,Meiosis and sporulation,False
-"meiosis, checkpoint",Cell cycle regulation;Meiosis and sporulation,False
-"meiosis, spore formation",Meiosis and sporulation,False
-"meiosis, synapsis",Meiosis and sporulation,False
 membrane trafficking,Secretion and trafficking,False
 methionine biosynthesis,Metabolism,False
 methionine metabolism,Metabolism,False
+mitochondrial,,True
 mitochondrial protein targeting,Transport,False
 mitochondrial transport,Transport,False
 mitosis,Mitosis and segregation,False
-"mitosis, chromosome condensation and segregation",Mitosis and segregation,False
-"mitosis, chromosome segregation",Mitosis and segregation,False
-"mitosis, chromosome transmission",Mitosis and segregation,False
-"mitosis, nuclear migration",Mitosis and segregation,False
-"mitosis, sister chromatid cohesion",Mitosis and segregation,False
-"mitosis, spindle assembly",Mitosis and segregation,False
-"mitosis, spindle maintenance",Mitosis and segregation,False
 mrna 3'-end processing,Transcription and RNA processing,False
 mrna export,Transport,False
+non-classical,,True
 nuclear fusion,Mating and pheromone,False
+nuclear migration,,True
 nuclear protein targeting,Transport,False
 nucleotide metabolism,Metabolism,False
 one-carbon interconversion,Metabolism,False
 oxidative phosphorylation,Metabolism,False
 oxidative stress response,,True
+pheromone pathway,Mating and pheromone,False
 phosphate metabolism,Metabolism,False
 phospholipid metabolism,Metabolism,False
+pkc1 pathway,,True
 polarized growth,Budding and polarity,False
 proline biosynthesis,Metabolism,False
 protein degradation,Protein processing and turnover,False
@@ -100,21 +97,22 @@ pseudohyphal growth,Budding and polarity,False
 purine metabolism,Metabolism,False
 pyrimidine biosynthesis,Metabolism,False
 pyrimidine metabolism,Metabolism,False
+ras pathway,,True
+recombination,DNA replication and repair,False
 respiration,Metabolism,False
 rna processing,Transcription and RNA processing,False
-"rna splicing, mitochondrial",Transcription and RNA processing,False
+rna splicing,Transcription and RNA processing,False
 rrna processing,Transcription and RNA processing,False
 secretion,Secretion and trafficking,False
-"secretion, non-classical",Secretion and trafficking,False
 ser/thr metabolism,Metabolism,False
 signaling,,True
-"signaling, high osmolarity pathway",,True
-"signaling, pheromone pathway",Mating and pheromone,False
-"signaling, pkc1 pathway",,True
-"signaling, ras pathway",,True
 silencing,Chromatin and silencing,False
 silencing (telomere),Chromatin and silencing,False
+sister chromatid cohesion,Mitosis and segregation,False
 sphingolipid metabolism,Metabolism,False
+spindle assembly,,True
+spindle maintenance,,True
+spore formation,Meiosis and sporulation,False
 sporulation,Meiosis and sporulation,False
 staurosporine resistance,,True
 sterol metabolism,Metabolism,False
@@ -122,6 +120,7 @@ stress response,,True
 sucrose utilization,Metabolism,False
 sulfate assimilation,Metabolism,False
 sulfur amino acid metabolism,Metabolism,False
+synapsis,,True
 tca cycle,Metabolism,False
 telomere length regulation,Chromatin and silencing,False
 thiamine uptake,Transport,False

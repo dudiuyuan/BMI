@@ -21,9 +21,9 @@ SPELLMAN_LABELS = INPUT / 'Spellman_gene_labels.csv'
 EXPRESSION = ROOT / 'data' / 'real' / 'GSE3635' / 'centered.csv'
 RESULTS = ROOT / 'results' / 'biological'
 
-# The two-penalty mode had the highest mean ARI on the six-class tuning task.
-DTW_MODES = {'standard': 'standard', 'diagonal-time': 'Diagonal & Time'}
-METHODS = ['standard', 'euclidean', 'pearson', 'diagonal-time']
+# best DTW uses the parameters with the highest mean ARI in six-class tuning.
+DTW_MODES = {'standard': 'standard', 'best-dtw': 'Time'}
+METHODS = ['standard', 'euclidean', 'pearson', 'best-dtw']
 N_CLUSTERS = 6
 SEEDS = list(range(42, 62))
 GO_RELEASE = '2026_04'
@@ -98,7 +98,6 @@ def load_csv(p):
     with p.open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))
 
 
-#只算还没存过的种子：中途断掉，下次运行会接着算
 def run_seeds(cache_dir):
     for method in METHODS:
         folder = cache_dir / 'seed_runs' / method

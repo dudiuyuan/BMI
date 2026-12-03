@@ -48,7 +48,7 @@ python3 -m plotting.biological_validation
 随包的 centered.csv 来自 [GEO GSE3635 发布的 Series Matrix](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE3635)。数据准备时保留标准酵母 ORF，过滤缺失超过 40% 的基因，按时间做线性插补并逐基因减均值。矩阵包含 6,214 个基因和 13 个采样时间点。
 
 1. real 读取 centered.csv，计算选定的距离并跑 K-medoids，默认 k=5。输出写到 results/real_clustering/<method>/，含 assignments.csv、medoids.csv 和 run.json。要比较更多方法，分别用 --method pearson、--method standard 或其他 DTW 模式运行。完整 DTW 的两两距离计算需要较长时间。--limit 120 可先试跑，默认输出到 results/real_smoke/。
-2. biological 比较标准 DTW、欧氏、皮尔森和新版 `Diagonal & Time`。后者对应六类模拟调参中平均 ARI 最高的配置 `step_penalty=0.05`、`time_penalty=2`，在表中记作 `diagonal-time`。命令从 GSE3635 生成缺失的距离矩阵，再用同一套 K-medoids 分六簇。用种子 42 的分簇做 Spellman 和 GO 富集及 10,000 次置换检验，用种子 42–61 评估初始化稳定性。统计表、缓存和运行参数写入 `results/biological/`，运行参数文件为 `results/biological/run.csv`。
+2. biological 比较标准 DTW、欧氏、皮尔森和 `best DTW`。`best DTW` 使用六类模拟调参中平均 ARI 最高的参数 `step_penalty=0`、`time_penalty=2`（平均 ARI 为 0.8941），在表中记作 `best-dtw`。命令从 GSE3635 生成缺失的距离矩阵，再用同一套 K-medoids 分六簇。用种子 42 的分簇做 Spellman 和 GO 富集及 10,000 次置换检验，用种子 42–61 评估初始化稳定性。统计表、缓存和运行参数写入 `results/biological/`，运行参数文件为 `results/biological/run.csv`。
 3. plotting.biological_validation 从 `results/biological/run.csv` 和 `results/biological/tables/` 读取结果，并将图写入 `results/biological/figures/`。可以单独重画。
 
 置换检验在各注释场景的基因背景内打乱簇标签，保留簇大小，并对四种方法的检验结果做 BH 校正。results/reference/ 保留历史分簇和旧版验证结果。生物学验证的距离矩阵保存在 `results/biological/distances/`。`.npy` 矩阵受 Git 忽略规则管理，首次运行会生成缺失的矩阵。

@@ -150,7 +150,8 @@ def main():
     k = cluster_counts.pop()
     with SPELLMAN_LABELS.open(encoding='utf-8-sig', newline='') as file:
         phase_labels = sorted({row['Peak'].strip() for row in csv.DictReader(file)} - {''})
-    labels = {'standard': 'Standard DTW', 'euclidean': 'Euclidean', 'pearson': 'Pearson'}
+    labels = {'standard': 'Standard DTW', 'euclidean': 'Euclidean', 'pearson': 'Pearson',
+              'best-dtw': 'best DTW'}
     methods = {row['method']: labels.get(row['method'], row['mode'] or row['method']) for row in run}
 
     tables = {}

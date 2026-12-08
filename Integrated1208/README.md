@@ -13,7 +13,8 @@
 | biological_validation/ | 生物学验证代码，结果保存在其 results/ 子目录。 |
 | algorithm/cluster_plots.py | 绘制已有聚类的表达轨迹，供模拟和真实数据共用。 |
 | benchmarks/plotting.py | 绘制 benchmark 评分图。 |
-| results/ | 主聚类命令的默认输出位置，example/ 保留文档示例。 |
+| results/ | 主聚类命令的默认输出位置；simulated_data/ 和 real_data/ 是两份结果的汇总副本。 |
+| kshape/ | 与 k-Shape（Paparrizos & Gravano 2015）在模拟 benchmark 上的横向对比。 |
 
 ## 安装环境
 
@@ -67,7 +68,19 @@ python3 run_experiments.py synthetic --groups baseline sweep --plots
 
 benchmark 默认读取测试集。对每份表达矩阵预处理一次，然后分别跑六种距离方法。results.csv 记录每个数据 seed 的分数，baseline_summary.csv 和 sweep_summary.csv 按方法和扰动条件汇总。predictions/ 按数据分小文件夹：baseline/seed<种子>/<方法>/predictions.csv，sweep/<扰动>/level<档位>/seed<种子>/<方法>/predictions.csv；每行是一个基因的预测簇、真实标签、是否 medoid 和 silhouette，results.csv 的 prediction_file 列指向对应文件。加 --save-distances 会把每个距离矩阵另存到 distances/，文件较大，默认不保存。ARI 和 NMI 使用预处理后保留基因的 true_cluster 标签。--plots 用 Matplotlib 出图，也可以用 python3 -m benchmarks.plotting 单独读取 results.csv。
 
-每次 benchmark 默认在 `benchmarks/results/` 下新建 `run_时间/`，也可用 `--output` 指定一个尚不存在的运行目录。当前完整 benchmark（5 份 baseline 和 100 份 sweep）的结果在 `benchmarks/results/run_20261208/`。
+每次 benchmark 默认在 `benchmarks/results/` 下新建 `run_时间/`，也可用 `--output` 指定一个尚不存在的运行目录。当前完整 benchmark（5 份 baseline 和 100 份 sweep）的结果直接放在 `benchmarks/results/`。
+
+## 与 k-Shape 对比
+
+k-Shape 的官方实现不放进本仓库，第一次使用前在 kshape/ 里克隆：
+
+~~~bash
+cd kshape
+git clone https://github.com/thedatumorg/kshape-python.git
+python3 benchmark_kshape.py
+~~~
+
+kshape_method.py 原样调用 kshape-python 的 CPU 版本，只额外做逐基因 z-score、固定随机种子并取 5 次随机初始化中簇内 SBD 总和最小的一次。benchmark_kshape.py 复用本项目的预处理、数据读取和评分函数（同样的测试集、k=6、seed=42），结果写到 kshape/results/kshape_时间/，列名与 benchmarks/results/results.csv 一致。compare.ipynb 合并两份结果并画图。
 
 ## GSE3635 和生物学验证
 

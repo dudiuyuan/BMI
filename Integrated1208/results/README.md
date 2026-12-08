@@ -4,6 +4,13 @@
 
 每个运行目录最初只有 clusters.csv。可选 plot 命令在同一目录导出 cluster_profiles.csv 和 cluster_profiles.png。
 
-example/ 保留 documentation 中的 Time 方法示例：模拟测试集 baseline 的数据种子 94000，150 个基因，k=6，聚类种子 42。
+## 结果汇总
 
-模拟 benchmark 的结果保存在项目的 benchmarks/results/；生物学验证结果保存在 biological_validation/results/。具体位置见项目 README.md。
+为方便查看，这里另存了两份已完成分析的结果副本：
+
+| 目录 | 来源 |
+| --- | --- |
+| simulated_data/ | 模拟 benchmark，复制自 benchmarks/results/ |
+| real_data/ | GSE3635 生物学验证，复制自 biological_validation/results/ |
+
+程序只会写到 benchmarks/results/ 和 biological_validation/results/，不会自动更新这里的副本；重新运行后需要手动再复制一次。

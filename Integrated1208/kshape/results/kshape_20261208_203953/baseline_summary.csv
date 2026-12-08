@@ -1,0 +1,2 @@
+dataset_type,dataset_group,factor,level_index,level,method,k,n_runs,ari_mean,ari_sd,nmi_mean,nmi_sd,silhouette_mean,silhouette_sd
+simulated,baseline,,,,kshape,6,5,0.7533112751642086,0.1046688588114201,0.8194793366117776,0.053094512943818624,0.48355299968759385,0.051664516380377765

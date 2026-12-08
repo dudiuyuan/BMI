@@ -6,3 +6,6 @@ __pycache__/
 **/distance_matrix.npy
 /lzy/gene_case_study_20261129/sources/BIOGRID-ORGANISM-5.0.263.tab3.zip
 /lzy/gene_case_study_20261129/sources/BIOGRID-ORGANISM-Saccharomyces_cerevisiae_S288c-5.0.263.tab3.txt
+
+# k-Shape official code (clone separately, see Integrated1208/README.md)
+/Integrated1208/kshape/kshape-python/

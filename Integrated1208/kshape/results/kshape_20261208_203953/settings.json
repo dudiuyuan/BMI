@@ -1,0 +1,15 @@
+{
+  "method": "kshape",
+  "k": 6,
+  "seed": 42,
+  "n_init": 5,
+  "max_iter": 100,
+  "centroid_init": "zero",
+  "input": "team preprocessing (filter, impute, centre), then z-score per gene",
+  "best_run": "smallest total SBD to cluster centroids",
+  "data_root": "/Users/ame/Desktop/\u5927\u4e09/BMI3/BMI/Integrated1208/data/simulated/test dataset",
+  "groups": [
+    "baseline",
+    "sweep"
+  ]
+}

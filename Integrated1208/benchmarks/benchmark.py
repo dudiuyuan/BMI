@@ -89,8 +89,7 @@ def read_saved_real(source, method, gene_ids, parameters, k):
     if json.loads(old['parameters_json']) != parameters:
         raise ValueError('Saved real method parameters differ')
     path = source / old['prediction_file']
-    rows = [row for row in read_csv(path)
-            if row['dataset_id'] == old['dataset_id'] and row['method'] == method]
+    rows = read_csv(path)
     if [row['gene_id'] for row in rows] != gene_ids or int(old['k']) != k:
         raise ValueError('Saved real gene order or K differs')
     labels = [int(row['predicted_cluster']) for row in rows]
@@ -100,11 +99,16 @@ def read_saved_real(source, method, gene_ids, parameters, k):
     return distances, labels, medoids, float(old['distance_seconds_accelerated']), float(old['clustering_seconds_accelerated'])
 
 
-def prediction_group(case):
-    # One predictions file per dataset group: baseline, one per sweep factor, or real.
-    if case['dataset_group'] == 'sweep':
-        return 'sweep_' + case['factor']
-    return case['dataset_group']
+def prediction_folder(case, method):
+    # predictions/baseline/seed<S>/<method>/, predictions/sweep/<factor>/level<L>/seed<S>/<method>/
+    # or predictions/GSE3635/<method>/ for the real data.
+    if case['dataset_group'] == 'baseline':
+        parts = ['baseline', f"seed{case['data_seed']}"]
+    elif case['dataset_group'] == 'sweep':
+        parts = ['sweep', case['factor'], f"level{case['level_index']}", f"seed{case['data_seed']}"]
+    else:
+        parts = [case['dataset_id']]
+    return Path('predictions', *parts, method)
 
 
 def run(args):
@@ -137,14 +141,10 @@ def run(args):
     with open(args.output / 'settings.json', 'w', encoding='utf-8') as file:
         json.dump(settings, file, indent=2)
     results = []
-    predictions = {}
     for case in cases:
         _, times, centered, report = preprocess_expression(case['input'])
         gene_ids = [row[0] for row in centered]
         values = [row[1:] for row in centered]
-        group = prediction_group(case)
-        if group not in predictions:
-            predictions[group] = []
         n = len(gene_ids)
         if not 2 <= args.k < n:
             raise ValueError(f'Benchmark K must be between 2 and {n - 1} for {case["dataset_id"]}')
@@ -179,14 +179,14 @@ def run(args):
                 prediction.append(labels[index])
                 aligned_truth[index] = label
             scores = clustering_scores(truth, prediction)
+            folder = prediction_folder(case, method)
+            (args.output / folder).mkdir(parents=True)
+            rows = []
             for i in range(n):
-                prediction_row = {}
-                for name in ['dataset_id', 'dataset_group', 'factor', 'level_index', 'level', 'data_seed']:
-                    prediction_row[name] = case[name]
-                prediction_row.update({'method': method, 'gene_id': gene_ids[i], 'predicted_cluster': labels[i],
-                                       'true_label': aligned_truth[i], 'is_medoid': int(i in medoids),
-                                       'silhouette': internal[i]})
-                predictions[group].append(prediction_row)
+                rows.append({'gene_id': gene_ids[i], 'predicted_cluster': labels[i],
+                             'true_label': aligned_truth[i], 'is_medoid': int(i in medoids),
+                             'silhouette': internal[i]})
+            write_csv(args.output / folder / 'predictions.csv', rows)
             n_input = report['rows_input'] if real else n_reference
             row = {'dataset_type': args.kind, 'method': method, 'k': args.k,
                    'n_input_genes': n_input, 'n_genes': n, 'n_scored_genes': len(matched),
@@ -194,14 +194,13 @@ def run(args):
                    'ari': scores['ari'], 'nmi': scores['nmi'], 'silhouette': sum(internal) / n,
                    'distance_seconds': distance_seconds, 'clustering_seconds': clustering_seconds,
                    'silhouette_seconds': silhouette_seconds, 'cached_distance_and_clustering': int(cached),
-                   'prediction_file': f'predictions/{group}.csv'}
+                   'prediction_file': (folder / 'predictions.csv').as_posix()}
             for name in ['dataset_id', 'dataset_group', 'factor', 'level_index', 'level', 'data_seed']:
                 row[name] = case[name]
             results.append(row)
             write_csv(args.output / 'results.csv', results)
             print(case['dataset_id'], method, 'done', flush=True)
             del distances
-        write_csv(args.output / 'predictions' / f'{group}.csv', predictions[group])
     write_summaries(summarize(results), args.output)
     print('done:', args.output)
 

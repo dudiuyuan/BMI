@@ -65,7 +65,7 @@ python3 run_experiments.py synthetic --groups baseline sweep --plots
 
 模拟数据每个 seed 目录包含 expression.csv 和 ground_truth.csv。生成器输出的 tuning/ 对应验证集，benchmark/ 对应测试集。验证集有 5 份 baseline，测试集有 5 份 baseline 和 100 份 sweep。测试集 sweep/ 下的 sweep_index.csv 记录每个实验条件和数据路径。
 
-benchmark 默认读取测试集。对每份表达矩阵预处理一次，然后分别跑六种距离方法。results.csv 记录每个数据 seed 的分数，baseline_summary.csv 和 sweep_summary.csv 按方法和扰动条件汇总。predictions/ 下每组数据一个文件（baseline.csv 和每种扰动一个 sweep_<扰动>.csv），每行是一个数据集、一种方法下的一个基因：预测簇、真实标签、是否 medoid 和 silhouette；用 dataset_id、level、data_seed、method 列区分。加 --save-distances 会把每个距离矩阵另存到 distances/，文件较大，默认不保存。ARI 和 NMI 使用预处理后保留基因的 true_cluster 标签。--plots 用 Matplotlib 出图，也可以用 python3 -m benchmarks.plotting 单独读取 results.csv。
+benchmark 默认读取测试集。对每份表达矩阵预处理一次，然后分别跑六种距离方法。results.csv 记录每个数据 seed 的分数，baseline_summary.csv 和 sweep_summary.csv 按方法和扰动条件汇总。predictions/ 按数据分小文件夹：baseline/seed<种子>/<方法>/predictions.csv，sweep/<扰动>/level<档位>/seed<种子>/<方法>/predictions.csv；每行是一个基因的预测簇、真实标签、是否 medoid 和 silhouette，results.csv 的 prediction_file 列指向对应文件。加 --save-distances 会把每个距离矩阵另存到 distances/，文件较大，默认不保存。ARI 和 NMI 使用预处理后保留基因的 true_cluster 标签。--plots 用 Matplotlib 出图，也可以用 python3 -m benchmarks.plotting 单独读取 results.csv。
 
 每次 benchmark 默认在 `benchmarks/results/` 下新建 `run_时间/`，也可用 `--output` 指定一个尚不存在的运行目录。当前完整 benchmark（5 份 baseline 和 100 份 sweep）的结果在 `benchmarks/results/run_20261208/`。
 

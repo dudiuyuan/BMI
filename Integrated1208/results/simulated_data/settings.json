@@ -1,0 +1,22 @@
+{
+  "k": 6,
+  "seed": 42,
+  "n_init": 5,
+  "max_iter": 100,
+  "modes": {
+    "standard": {},
+    "Diagonal": {
+      "step_penalty": 0.1
+    },
+    "Time": {
+      "time_penalty": 2
+    },
+    "Diagonal & Time": {
+      "step_penalty": 0.05,
+      "time_penalty": 2
+    }
+  },
+  "team_root": "/home/claude/bench",
+  "kind": "simulated",
+  "real_results": null
+}

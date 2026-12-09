@@ -12,14 +12,6 @@ from src.main_method.k_medoids import k_medoids
 from src.main_method.parameters.parameters import STEP_PENALTIES, TIME_PENALTIES
 
 
-# Compute the distance matrix for one pair of DTW penalties.
-def dtw_distances(values, times, config):
-    def distance(first, second, sampling_times):
-        return dtw.dtw_distance(first, second, sampling_times, config)
-
-    return dtw.distance_matrix(values, times, distance)
-
-
 # Compare every penalty setting on the same datasets.
 def score_condition(cases):
     scores_by_setting = {}
@@ -39,7 +31,7 @@ def score_condition(cases):
         for setting, scores in scores_by_setting.items():
             step_penalty, time_penalty = setting
             config = dtw.Config(step_penalty=step_penalty, time_penalty=time_penalty)
-            distances = dtw_distances(values, times, config)
+            distances = dtw.dtw_matrix(values, times, config)
             labels, _ = k_medoids(distances, k=K, seed=42)
             scores.append(clustering_scores(truth, labels))
 
@@ -91,7 +83,7 @@ def save_heatmap(path, rows, title):
 
     # Use two outline sizes so both are visible when the settings coincide.
     outlines = [
-        (default_step, default_time, 0.96, 'white', '-', 'Current default'),
+        (default_step, default_time, 0.96, 'white', '-', 'Main method'),
         (best_step, best_time, 0.80, '#c02d25', '--', 'Highest mean ARI'),
     ]
     for step, time, width, color, style, label in outlines:

@@ -7,11 +7,15 @@ import numpy as np
 from numba import njit, prange
 
 
+STEP_PENALTY = 0.05
+TIME_PENALTY = 2
+
+# Keep the main method's penalty values when using either penalty on its own.
 MODES = {
     'standard': {},
-    'Diagonal': {'step_penalty': 0.1},
-    'Time': {'time_penalty': 2},
-    'Diagonal & Time': {'step_penalty': 0.05, 'time_penalty': 2},
+    'Diagonal': {'step_penalty': STEP_PENALTY},
+    'Time': {'time_penalty': TIME_PENALTY},
+    'Diagonal & Time': {'step_penalty': STEP_PENALTY, 'time_penalty': TIME_PENALTY},
 }
 
 
@@ -51,7 +55,7 @@ def dtw_distance(x, y, times, config):
     return sqrt(previous_row[n])
 
 
-TUNED_CONFIG = Config(**MODES['Time'])
+TUNED_CONFIG = Config(**MODES['Diagonal & Time'])
 
 
 def tuned_distance(x, y, times):

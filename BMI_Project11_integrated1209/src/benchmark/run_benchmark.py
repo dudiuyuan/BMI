@@ -8,7 +8,7 @@ from src.benchmark.methods import euclidean_k_medoids, kshape_cluster, pearson_k
 from src.benchmark.metrics import clustering_scores, silhouette_score
 from src.input.csv_io import read_csv, write_csv
 from src.input.preprocessing import preprocess_expression
-from src.main_method.dtw import MODES, Config, distance_matrix, dtw_distance
+from src.main_method.dtw import MODES, Config, TUNED_CONFIG, dtw_matrix
 from src.main_method.k_medoids import k_medoids
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,7 +19,7 @@ COMPARISON_METHODS = {
     'pearson': pearson_k_medoids,
     'kshape': kshape_cluster,
 }
-# Map the CSV method names to the modes in dtw.py.
+# Compare the main method with standard DTW and the two single-penalty ablations.
 DTW_MODE_BY_METHOD = {
     'dtw_standard': 'standard',
     'dtw_step': 'Diagonal',
@@ -69,12 +69,8 @@ def fit_method(method, values, times, seed):
 
     mode = DTW_MODE_BY_METHOD[method]
     config = Config(**MODES[mode])
-
-    def distance(first, second, sampling_times):
-        return dtw_distance(first, second, sampling_times, config)
-
     start = perf_counter()
-    distances = distance_matrix(values, times, distance)
+    distances = dtw_matrix(values, times, config)
     labels, _ = k_medoids(distances, K, seed=seed)
     seconds = perf_counter() - start
     return distances, labels, seconds
@@ -136,6 +132,10 @@ def score_condition(cases, condition, seed):
 def run(data_root, output, groups, seed=42, factor=None):
     conditions = collect_conditions(Path(data_root), groups, factor)
     output = Path(output)
+
+    # Compile the DTW code before timing the clustering methods.
+    dtw_matrix([[0.0, 0.0], [1.0, 1.0]], [0.0, 1.0], TUNED_CONFIG)
+
     for condition, cases in conditions.items():
         table = score_condition(cases, condition, seed)
         folder = output / condition

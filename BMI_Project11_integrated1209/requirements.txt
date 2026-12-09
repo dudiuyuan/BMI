@@ -1,0 +1,8 @@
+matplotlib
+numpy
+scipy
+numba
+scikit-learn
+kshape @ git+https://github.com/thedatumorg/kshape-python.git@778e735624d15848556e4d23fe38c321d453937a
+pandas
+jupyterlab

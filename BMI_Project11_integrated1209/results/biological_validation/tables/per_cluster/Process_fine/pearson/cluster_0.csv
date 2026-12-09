@@ -1,0 +1,18 @@
+﻿basis,method,cluster,term,term_name,GO_aspect,N,K,n,a,b,c,d,phi,fold,p_phi,p_enrichment,hit_genes,Functions,q_phi,q_enrichment,significant_enrichment
+Process_fine,pearson,0,bud site selection,bud site selection,,398,7,27,0,27,7,364,-0.036095708321673824,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,pearson,0,cell cycle,cell cycle,,398,30,27,4,23,26,345,0.07436239684381656,1.9654320987654321,0.135241850961469,0.135241850961469,YAL040C;YDL127W;YGR188C;YJL157C,YAL040C:G1/S cyclin;YDL127W:G1/S cyclin;YGR188C:protein kinase;YJL157C:Cdc28p kinase inhibitor,0.7486222576350166,1.0,False
+Process_fine,pearson,0,cell wall biogenesis,cell wall biogenesis,,398,15,27,1,26,14,357,-0.0009227502820498099,0.9827160493827161,1.0,0.6581715613415404,YBL061C,YBL061C:chitin synthase regulator,1.0,1.0,False
+Process_fine,pearson,0,chromatin structure,chromatin structure,,398,16,27,0,27,16,355,-0.05521069792513141,0.0,0.6144389412520767,1.0,,,1.0,1.0,False
+Process_fine,pearson,0,cytoskeleton,cytoskeleton,,398,19,27,1,26,18,353,-0.013540434416623713,0.7758284600389863,1.0,0.7451446231630712,YPL242C,YPL242C:IQGAP homolog,1.0,1.0,False
+Process_fine,pearson,0,dna repair,dna repair,,398,16,27,1,26,15,356,-0.004345286410774232,0.9212962962962963,1.0,0.6822691275132855,YLR288C,YLR288C:activates exonuclease,1.0,1.0,False
+Process_fine,pearson,0,dna replication,dna replication,,398,31,27,1,26,30,341,-0.04112271731314064,0.47550776583034643,0.7101195498786753,0.8964358733754584,YGR276C,YGR276C:ribonuclease H,1.0,1.0,False
+Process_fine,pearson,0,drug resistance,drug resistance,,398,5,27,1,26,4,367,0.05927965046922646,2.9481481481481477,0.2974879134827159,0.2974879134827159,YOR018W,YOR018W:unknown,0.9494973321494791,1.0,False
+Process_fine,pearson,0,fatty acid metabolism,fatty acid metabolism,,398,6,27,0,27,6,365,-0.033375479891860606,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,pearson,0,mating,mating,,398,16,27,6,21,10,361,0.24998177116101167,5.527777777777778,0.0002780021911840941,0.0002780021911840941,YCL027W;YDR085C;YFL026W;YKL209C;YLR452C;YNL145W,YCL027W:SH3 domain protein;YDR085C:cytoskeletal protein; similar to arrestins;YFL026W:alpha-factor receptor;YKL209C:a-factor exporter (ABC superfamily);YLR452C:negative regulator of Gpa1;YNL145W:a-factor precursor,0.025269440360458986,0.02268497880062208,True
+Process_fine,pearson,0,meiosis,meiosis,,398,9,27,1,26,8,363,0.02617380158834928,1.6378600823045266,0.4721436173324035,0.4721436173324035,YHR152W,YHR152W:unknown,0.9998843446680583,1.0,False
+Process_fine,pearson,0,mitosis,mitosis,,398,19,27,0,27,19,352,-0.060402111788938825,0.0,0.6296294381944914,1.0,,,1.0,1.0,False
+Process_fine,pearson,0,protein glycosylation,protein glycosylation,,398,7,27,0,27,7,364,-0.036095708321673824,0.0,1.0,1.0,,,1.0,1.0,False
+Process_fine,pearson,0,secretion,secretion,,398,11,27,1,26,10,361,0.015466808620993195,1.34006734006734,0.5429641971234277,0.5429641971234277,YJL044C,YJL044C:GTPase-activating protein for Ypt6,1.0,1.0,False
+Process_fine,pearson,0,signaling,signaling,,398,8,27,1,26,7,364,0.03255556628816159,1.8425925925925926,0.43288157234059904,0.43288157234059904,YHR005C,YHR005C:alpha subunit of G protein coupled to mating factor,0.9998843446680583,1.0,False
+Process_fine,pearson,0,transcription,transcription,,398,12,27,3,24,9,362,0.12772212640906416,3.685185185185185,0.040645841594393134,0.040645841594393134,YCL066W;YCR040W;YOR337W,YCL066W:silenced copy at HML; see YCR040W;YCR040W:alpha-specific gene activator;YOR337W:Ty1 enhancer activator,0.45035991401105785,0.5718449438107724,False
+Process_fine,pearson,0,transport,transport,,398,19,27,1,26,18,353,-0.013540434416623713,0.7758284600389863,1.0,0.7451446231630712,YGL162W,YGL162W:hypoxic gene family (sterol uptake),1.0,1.0,False

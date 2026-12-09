@@ -20,7 +20,7 @@
 python3 -m pip install -r requirements.txt
 ~~~
 
-DTW 的动态规划和 K-medoids 由本项目实现。k-Shape 基线直接调用 The Datum Lab 的 [kshape-python CPU 实现](https://github.com/thedatumorg/kshape-python/commit/778e735624d15848556e4d23fe38c321d453937a)，MIT 许可。方法参考 Paparrizos 和 Gravano 的 [SIGMOD 2015](https://doi.org/10.1145/2723372.2737793) 及 [ACM TODS 2017](https://doi.org/10.1145/3044711) 论文。
+DTW 的动态规划和 K-medoids 由本项目实现。k-Shape 基线直接调用 The Datum Lab 的 [kshape-python CPU 实现](https://github.com/thedatumorg/kshape-python/commit/778e735624d15848556e4d23fe38c321d453937a)，MIT 许可。论文见文末的 k-Shape 参考文献。
 
 ## 单份矩阵
 
@@ -58,7 +58,9 @@ python3 -m src.benchmark.run_benchmark
 | Combined DTW + K-medoids | dtw_step_time | 消融实验，观察组合配置的效果 |
 | Time-only DTW + K-medoids | dtw_time | 验证集选出的主方法 |
 
-输出位置是 results/benchmark/benchmark_perturbation/，baseline 和 sweep 分开放。各条件的 metrics.csv 一行对应一种方法，记录 ARI、NMI、silhouette、耗时和保留基因数的均值。Silhouette 使用该方法的距离。k-Shape 的配对 SBD 只用于算分，耗时列记录实际的聚类计算。
+输出位置是 results/benchmark/benchmark_perturbation/，baseline 和 sweep 分开放。各条件的 metrics.csv 一行对应一种方法，记录 ARI、NMI、silhouette、耗时的均值。Silhouette 使用该方法的距离。k-Shape 的配对 SBD 只用于算分，耗时列记录预处理中的标准化和五次拟合及选优。为减少每轮启动进程的开销，benchmark 用单线程工作池处理 k-Shape 内部的距离计算。
+
+k-Shape 对每条轨迹做 z-score，每份数据固定用五个连续的聚类 seed，保留到各自簇中心的形状距离总和最小的结果。传入的簇数是 6，ARI 和 NMI 使用得到的标签直接与真实标签比较。Silhouette 只在预测有至少两个簇且簇数小于基因数时有定义，均值使用有定义的结果，全部无定义时留空。
 
 ### DTW 参数敏感性
 
@@ -72,15 +74,18 @@ python3 -m src.benchmark.run_sensitivity
 
 每个 seed 的表达矩阵和 ground_truth.csv 在运行时统一预处理。调参 notebook 使用 data/simulated_data/validation dataset。
 
-## 生成一份模拟数据
+## 生成验证集和测试集
+
+从项目根目录运行一条命令即可生成两套正式模拟数据。
 
 ~~~bash
-python3 -m src.input.generate_data --seed 123 --missing-rate 0.05 --noise-sd 0.3
+python3 -m src.input.generate_data
 ~~~
 
-模拟 seed 默认 42。可指定 --noise-sd、--max-shift、--amplitude-sd、--missing-rate 和 --stretch-strength，省略的扰动使用 baseline 强度。--max-shift 是相对整个采样时长的最大偏移，--missing-rate 和 --stretch-strength 取 0 到小于 1 的值。生成的 expression.csv 和 ground_truth.csv 自动写到 data/simulated_data/custom/ 下，以 seed 和扰动参数区分。
+- 验证集写入 `data/simulated_data/validation dataset/`，使用 seed 63000–63004，每个 seed 生成一份 baseline。
+- 测试集写入 `data/simulated_data/test dataset/`，使用 seed 94000–94004，每个 seed 生成一份 baseline 和 20 份扰动数据。
 
-要从头复现正式验证集和测试集，可在 Python 中调用 generate_data.py 里的 build(output)，传入一个新的输出目录。
+如需在其他目录复现这两套数据，可以在 Python 中调用 `build(output)`。
 
 ## 生物学验证
 
@@ -90,3 +95,9 @@ python3 -m src.biological_validation.plotting
 ~~~
 
 GSE3635 表达矩阵来自 [GEO Series Matrix](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE3nnn/GSE3635/matrix/GSE3635_series_matrix.txt.gz)，保留标准酵母 ORF 及 0 至 120 分钟的 13 个采样点。运行预处理后有 6,214 个基因。生物学验证使用六簇，比较标准 DTW、Time DTW、Euclidean 和 Pearson，并基于 Spellman / GO 注释生成表格和图。已有缓存与当前数据和参数吻合时可直接重算统计表和图。
+
+## k-Shape 参考文献
+
+- 软件实现。The Datum Lab. *kshape-python*，MIT 许可，固定版本 778e735624d15848556e4d23fe38c321d453937a。[GitHub 源码](https://github.com/thedatumorg/kshape-python/tree/778e735624d15848556e4d23fe38c321d453937a)
+- Paparrizos, J., and Gravano, L. (2015). *k-Shape: Efficient and Accurate Clustering of Time Series*. ACM SIGMOD, pp. 1855–1870. [DOI](https://doi.org/10.1145/2723372.2737793)
+- Paparrizos, J., and Gravano, L. (2017). *Fast and Accurate Time-Series Clustering*. ACM Transactions on Database Systems, 42(2), Article 8. [DOI](https://doi.org/10.1145/3044711)

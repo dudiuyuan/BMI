@@ -1,6 +1,10 @@
 """Dynamic time warping on a shared sampling time grid."""
 
+from collections import namedtuple
 from math import inf, sqrt
+
+import numpy as np
+from numba import njit, prange
 
 
 MODES = {
@@ -64,3 +68,25 @@ def distance_matrix(values, times, distance):
             distances[i][j] = value
             distances[j][i] = value
     return distances
+
+
+# Same dtw_distance, compiled with numba; rows of the matrix run in parallel.
+Penalties = namedtuple('Penalties', ['step_penalty', 'time_penalty'])
+compiled_dtw = njit(dtw_distance)
+
+
+@njit(parallel=True)
+def compiled_matrix(values, times, penalties):
+    n = len(values)
+    distances = np.zeros((n, n))
+    for i in prange(n):
+        for j in range(i + 1, n):
+            distances[i, j] = compiled_dtw(values[i], values[j], times, penalties)
+    return distances + distances.T
+
+
+def dtw_matrix(values, times, config):
+    """All pairwise DTW distances; same result as distance_matrix with dtw_distance."""
+    penalties = Penalties(float(config.step_penalty), float(config.time_penalty))
+    distances = compiled_matrix(np.array(values, dtype=float), np.array(times, dtype=float), penalties)
+    return distances.tolist()

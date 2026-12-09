@@ -1,4 +1,3 @@
-import argparse
 import hashlib
 import math
 import random
@@ -18,10 +17,10 @@ LEVELS = {'noise_sd': [0.0, 0.15, 0.30, 0.45],
           'amplitude_sd': [0.0, 0.25, 0.50, 0.80],
           'missing_rate': [0.0, 0.10, 0.25, 0.40],
           'stretch_strength': [0.0, 0.15, 0.30, 0.45]}
-TUNING_SEEDS = [63000, 63001, 63002, 63003, 63004]
-BENCHMARK_SEEDS = [94000, 94001, 94002, 94003, 94004]
-PREFIX = {'tuning': 'T', 'benchmark': 'B', 'custom': 'C'}
-CUSTOM_DATA = Path(__file__).resolve().parents[2] / 'data' / 'simulated_data' / 'custom'
+VALIDATION_SEEDS = [63000, 63001, 63002, 63003, 63004]
+TEST_SEEDS = [94000, 94001, 94002, 94003, 94004]
+PREFIX = {'validation dataset': 'T', 'test dataset': 'B'}
+SIMULATED_DATA = Path(__file__).resolve().parents[2] / 'data' / 'simulated_data'
 GENES_PER_CLASS = 25
 TIMEPOINTS = 13
 DURATION = 120
@@ -50,41 +49,48 @@ def template(kind, time, width):
 
 
 def generate(split, seed, config):
-    kinds = []
-    for kind in CLASSES:
-        kinds.extend([kind] * GENES_PER_CLASS)
+    kinds = [kind for kind in CLASSES for _ in range(GENES_PER_CLASS)]
     random_stream(seed, 0, 'class_assignment').shuffle(kinds)
-    times = []
-    for j in range(TIMEPOINTS):
-        times.append(DURATION * j / (TIMEPOINTS - 1))
+
+    times = [DURATION * j / (TIMEPOINTS - 1) for j in range(TIMEPOINTS)]
     expression, truth = [], []
+
     for index, kind in enumerate(kinds, 1):
         gene = f'{PREFIX[split]}{seed:05d}_G{index:04d}'
-        shape_rng = random_stream(seed, index, 'morphology')
-        width = shape_rng.uniform(8/120, 10/120)
-        baseline = shape_rng.uniform(-0.1, 0.1)
-        amplitude_z = random_stream(seed, index, 'amplitude').gauss(0, 1)
-        shift_z = random_stream(seed, index, 'shift').uniform(-1, 1)
-        stretch_z = random_stream(seed, index, 'stretch').uniform(-1, 1)
-        amplitude = math.exp(config['amplitude_sd'] * amplitude_z)
-        shift = config['max_shift'] * shift_z
-        stretch = 1 + config['stretch_strength'] * stretch_z
+
+        # Basic variation between genes
+        rng = random_stream(seed, index, 'morphology')
+        width = rng.uniform(8/120, 10/120)
+        baseline = rng.uniform(-0.1, 0.1)
+
+        # Amplitude, phase shift and temporal stretching
+        amplitude = math.exp(config['amplitude_sd'] *
+                             random_stream(seed, index, 'amplitude').gauss(0, 1))
+        shift = config['max_shift'] * random_stream(seed, index, 'shift').uniform(-1, 1)
+        stretch = 1 + config['stretch_strength'] * random_stream(seed, index, 'stretch').uniform(-1, 1)
+
         anchor = ANCHORS[kind]
         errors = random_stream(seed, index, 'measurement')
         masks = random_stream(seed, index, 'missingness')
         observed = {'gene_id': gene}
+
         for minute in times:
-            column = f't{minute:g}'
             u = minute / DURATION
             warped = anchor + (u - anchor) / stretch - shift
-            latent = baseline + amplitude * template(kind, warped, width)
-            value = latent + config['noise_sd'] * errors.gauss(0, 1)
+
+            # Generate expression and add measurement noise
+            value = baseline + amplitude * template(kind, warped, width)
+            value += config['noise_sd'] * errors.gauss(0, 1)
+
+            # Introduce missing values
             if masks.random() < config['missing_rate']:
-                observed[column] = ''
+                observed[f't{minute:g}'] = ''
             else:
-                observed[column] = format(value, '.12g')
+                observed[f't{minute:g}'] = format(value, '.12g')
+
         expression.append(observed)
         truth.append({'gene_id': gene, 'true_cluster': kind})
+
     return expression, truth
 
 
@@ -121,33 +127,11 @@ def build_split(output, split, seeds, include_sweep):
     print(f'{split}: {len(seeds)} baselines and {len(entries)} sweep cases')
 
 
+# Generate the fixed datasets used for tuning and benchmarking.
 def build(output):
-    output.mkdir(parents=True)
-    build_split(output, 'tuning', TUNING_SEEDS, include_sweep=False)
-    build_split(output, 'benchmark', BENCHMARK_SEEDS, include_sweep=True)
-
-
-def main():
-    parser = argparse.ArgumentParser(description='Generate one custom simulated dataset')
-    parser.add_argument('--seed', type=int, default=42, help='Simulation seed (default: 42)')
-    for name, default in BASE.items():
-        option = '--' + name.replace('_', '-')
-        parser.add_argument(option, type=float, default=default, help=f'default: {default}')
-    args = parser.parse_args()
-
-    config = {}
-    for name in BASE:
-        config[name] = getattr(args, name)
-    if any(not math.isfinite(value) or value < 0 for value in config.values()):
-        parser.error('Perturbation strengths must be finite and non-negative')
-    if config['missing_rate'] >= 1 or config['stretch_strength'] >= 1:
-        parser.error('--missing-rate and --stretch-strength must be less than 1')
-
-    settings = '_'.join(f'{name}{value}' for name, value in config.items())
-    folder = CUSTOM_DATA / f'seed{args.seed}' / settings
-    write_dataset(folder, 'custom', args.seed, config)
-    print(folder)
+    build_split(output, 'validation dataset', VALIDATION_SEEDS, include_sweep=False)
+    build_split(output, 'test dataset', TEST_SEEDS, include_sweep=True)
 
 
 if __name__ == '__main__':
-    main()
+    build(SIMULATED_DATA)
